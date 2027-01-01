@@ -33,14 +33,18 @@ export const en = {
     back: (n: number) => (n === 1 ? 'Back to your photo' : `Back to your ${n} photos`),
     sceneAlt: 'Illustration of a lighthouse by the sea',
     peel: 'Peel off: ',
-    peelHint: 'A made-up example. Tap the stickers to peel them off.',
+    peelHint: 'A made-up example. Peel off the stickers, or drop your own photo on it.',
+    peelHintTouch: 'A made-up example. Tap the stickers to peel them off.',
     peelDone: 'Nothing left to tell. That’s a clean copy.',
     peelAgain: 'Stick them back',
   },
 
   add: {
-    title: 'Drop your photos here',
-    body: 'JPEG, PNG or WebP. You can also paste one. They stay on this device and are never uploaded.',
+    title: 'Drop your photos anywhere',
+    titleTouch: 'Choose your photos',
+    body: 'JPEG, PNG or WebP, or a whole folder. Pasting works too. They stay on this device and are never uploaded.',
+    bodyTouch: 'JPEG, PNG or WebP. Pasting works too. They stay on this device and are never uploaded.',
+    overlay: ['Drop it.', 'We’ll keep it quiet.'],
     choose: 'Choose photos',
     sample: 'Try a sample photo',
     sampleFailed: 'The sample photo couldn’t be made in this browser. Try one of your own.',
@@ -52,6 +56,7 @@ export const en = {
         ? total === 1 ? 'This photo keeps quiet.' : `All ${total} photos keep quiet.`
         : total === 1 ? 'This photo is telling on you.' : `${telling} of ${total} photos are telling on you.`,
     checking: (n: number, total: number) => `Checking ${n} of ${total}`,
+    checkingAll: (total: number) => `Checking ${photos(total)}.`,
     filters: 'Filter by risk',
     filter: { all: 'All', high: 'High', medium: 'Medium', low: 'Low', none: 'None', failed: 'Not checked', working: 'Checking' },
     showing: (n: number, total: number) => `Showing ${n} of ${photos(total)}.`,
@@ -73,6 +78,9 @@ export const en = {
       total === 1
         ? `We skipped ${names[0]}.`
         : `We skipped ${total} files: ${names.join(', ')}${total > names.length ? ` and ${total - names.length} more` : ''}.`,
+    nothing: 'We didn’t find any photos in there.',
+    full: (left: number, most: number) =>
+      `This page holds ${most} photos at a time, so ${photos(left)} didn’t fit. Clear these first, then add the rest.`,
     close: 'Close this message',
   },
 

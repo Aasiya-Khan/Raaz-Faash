@@ -48,7 +48,7 @@ export function Pager({ photos, index, onGo }: Props) {
                   aria-current={i === index ? 'true' : undefined}
                   onClick={() => onGo(i)}
                 >
-                  {p.status === 'ready' && <img src={p.smallUrl} alt="" />}
+                  {p.status === 'ready' && <img src={p.smallUrl} alt="" draggable={false} />}
                 </button>
               </li>
             );

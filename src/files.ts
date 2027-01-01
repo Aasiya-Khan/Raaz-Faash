@@ -1,6 +1,9 @@
 import { detectFormat } from './lib/formats/detect';
 import type { Text } from './text';
 
+/** Every photo is held in memory twice, as the original and the clean copy. */
+export const MOST_PHOTOS = 200;
+
 export interface Skipped {
   name: string;
   reason: keyof Text['unsupported'] | 'unopenable';

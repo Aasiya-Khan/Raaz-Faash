@@ -30,11 +30,16 @@ export function Overview({ photos, progress, filter, onFilter, onZip, onClear }:
   const copies = photos.filter(verifiedCopy).length;
   const patterns = useMemo(() => findPatterns(photos.flatMap((p) => (p.status === 'ready' ? [p.metadata.facts] : [])), t), [photos, t]);
 
+  const title = t.overview.title(count('high') + count('medium'), photos.length);
+  // Read aloud when checking starts and ends, and when the filter changes, but not for every photo.
+  const status = progress ? t.overview.checkingAll(progress.total) : active === 'all' ? title : t.overview.showing(shown.length, photos.length);
+
   return (
     <div className="overview" data-together={patterns.length > 0}>
       <div className="overview-head">
+        <p role="status" className="sr-only">{status}</p>
         <h1 tabIndex={-1} className="headline overview-title">
-          {progress ? t.overview.checking(progress.current, progress.total) : t.overview.title(count('high') + count('medium'), photos.length)}
+          {progress ? t.overview.checking(progress.current, progress.total) : title}
         </h1>
         <div className="flex flex-wrap gap-3">
           {copies > 1 && (
@@ -61,7 +66,6 @@ export function Overview({ photos, progress, filter, onFilter, onZip, onClear }:
             ))}
           </div>
         )}
-        <p role="status" className="sr-only">{active !== 'all' && t.overview.showing(shown.length, photos.length)}</p>
         <ul className="cards">
           {shown.map(({ photo, number }) => <Card key={photo.id} photo={photo} number={number} />)}
         </ul>
@@ -79,7 +83,7 @@ function Card({ photo, number }: { photo: Photo; number: number }) {
     <li className="card" data-risk={level} aria-busy={photo.status === 'working'}>
       <a href={hrefFor({ view: 'photo', id: photo.id })}>
         <span className="sr-only">{t.overview.item(number)}. </span>
-        <span className="card-photo">{photo.status === 'ready' && <img src={photo.smallUrl} alt="" />}</span>
+        <span className="card-photo">{photo.status === 'ready' && <img src={photo.smallUrl} alt="" draggable={false} />}</span>
         <RiskBadge level={level} />
         <span className="card-finding">{finding}</span>
         <span className="card-name">{photo.name}</span>

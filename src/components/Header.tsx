@@ -1,15 +1,17 @@
+import type { LibraryState } from '../library';
 import { hrefFor, type Route } from '../routes';
 import { useText } from '../useText';
 import { Icon } from './Icon';
 
 interface Props {
   count: number;
+  progress: LibraryState['progress'];
   view: Route['view'];
   onAdd: () => void;
   onSettings: () => void;
 }
 
-export function Header({ count, view, onAdd, onSettings }: Props) {
+export function Header({ count, progress, view, onAdd, onSettings }: Props) {
   const t = useText();
   const current = (v: Route['view']) => (v === view ? 'page' : undefined);
   const toTop = (v: Route['view']) => () => v === view && window.scrollTo(0, 0);
@@ -37,6 +39,14 @@ export function Header({ count, view, onAdd, onSettings }: Props) {
           </button>
         </nav>
       </div>
+      {progress && progress.total > 1 && (
+        <progress
+          className="bar-progress"
+          max={progress.total}
+          value={progress.current - 1}
+          aria-label={t.overview.checking(progress.current, progress.total)}
+        />
+      )}
     </header>
   );
 }

@@ -1,39 +1,27 @@
-import { useState } from 'react';
+import { useMedia } from '../useMedia';
 import { useText } from '../useText';
 
 interface Props {
-  onFiles: (files: File[]) => void;
   onPick: () => void;
   onSample: () => void;
 }
 
-export function DropZone({ onFiles, onPick, onSample }: Props) {
+/** Files can be dropped anywhere on the page. This is the part that says so, and opens the picker. */
+export function DropZone({ onPick, onSample }: Props) {
   const t = useText().add;
-  const [over, setOver] = useState(false);
-
+  const touch = useMedia('(pointer: coarse)');
   return (
     <section
-      aria-label={t.title}
+      aria-labelledby="drop-title"
       className="drop"
-      data-over={over}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        onFiles([...e.dataTransfer.files]);
-      }}
+      // For the mouse only: keyboards and screen readers have the button.
+      onClick={(e) => !(e.target as Element).closest('button') && onPick()}
     >
-      <div>
-        <h2 className="headline drop-title">{t.title}</h2>
-        <p className="mt-2 max-w-lg">{t.body}</p>
+      <div className="drop-words">
+        <h2 id="drop-title" className="headline drop-title">{touch ? t.titleTouch : t.title}</h2>
+        <p>{touch ? t.bodyTouch : t.body}</p>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="drop-buttons">
         <button type="button" className="btn btn-ink" onClick={onPick}>{t.choose}</button>
         <button type="button" className="btn btn-line" onClick={onSample}>{t.sample}</button>
       </div>

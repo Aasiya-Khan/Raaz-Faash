@@ -19,7 +19,7 @@ Re-read before every stage.
 ## Stages
 
 - [x] 1. Navigation
-- [ ] 2. Drag and drop
+- [x] 2. Drag and drop
 - [ ] 3. Three designs
 - [ ] 4. The reveal
 - [ ] 5. Standout features
@@ -34,6 +34,14 @@ Re-read before every stage.
 - Removing one photo also offers Undo, not only "Clear all". Undo has no timer, because timed messages are hard for some people to use. "Forget for good" drops the photos at once, and so does adding or removing more.
 - The bottom bar shows on everything narrower than 1024px, so tablets get it too.
 - Arrow keys are ignored while a button, link or scrolling region has focus.
+
+**Drag and drop**
+
+- The overlay hides 100 ms after the drag leaves unless it comes back, so moving between elements can't make it flicker. Mouse, touch and key events also clear it: browsers never send them during a drag, so one arriving means the drag ended.
+- Things dragged from this page itself, such as the hero photo, are ignored.
+- Clicking the hero photo does nothing, because people tap its stickers and would open the picker by mistake. Dropping on it works.
+- The page holds 200 photos at a time. Each one is in memory twice, as the original and the clean copy. Anything over that is reported, not silently dropped.
+- "Checking 3 of 8" is the overview's heading, with a thin bar under the header on every view. Screen readers hear the start and the result, not every photo.
 
 **Code**
 
@@ -51,4 +59,4 @@ Re-read before every stage.
 
 ## Next
 
-Stage 2.
+Stage 3.

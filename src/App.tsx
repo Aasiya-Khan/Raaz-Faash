@@ -1,11 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { Detail } from './components/Detail';
+import { DropOverlay } from './components/DropOverlay';
 import { Header } from './components/Header';
 import { Home } from './components/Home';
 import { NoticeBar, UndoBar, type Notice } from './components/Messages';
 import { Overview, type Filter } from './components/Overview';
 import { Settings } from './components/Settings';
-import { sortFiles } from './files';
+import { useFileDrop } from './drop';
+import { MOST_PHOTOS, sortFiles } from './files';
 import { cleanName } from './lib/clean';
 import { makeSamplePhoto } from './lib/samplePhoto';
 import { makeZip } from './lib/zip';
@@ -41,26 +43,27 @@ export function App() {
     document.title = title;
   }, [title]);
 
-  const pasted = useEffectEvent((files: File[]) => addFiles(files));
+  const pasted = useEffectEvent((files: File[]) => files.length && addFiles(files));
   useEffect(() => {
     const paste = (e: ClipboardEvent) => pasted([...(e.clipboardData?.files ?? [])]);
-    // Without this, a photo dropped beside the target would replace the page.
-    const stop = (e: DragEvent) => e.preventDefault();
     window.addEventListener('paste', paste);
-    window.addEventListener('dragover', stop);
-    window.addEventListener('drop', stop);
-    return () => {
-      window.removeEventListener('paste', paste);
-      window.removeEventListener('dragover', stop);
-      window.removeEventListener('drop', stop);
-    };
+    return () => window.removeEventListener('paste', paste);
   }, []);
 
+  const dragging = useFileDrop(async (files) => addFiles(await files));
+
   async function addFiles(files: File[]) {
-    if (!files.length) return;
-    const { photos: found, skipped } = await sortFiles(files);
-    setNotice(skipped.length ? { kind: 'skipped', files: skipped } : undefined);
+    const sorted = await sortFiles(files);
+    const room = Math.max(0, MOST_PHOTOS - library.getState().photos.length);
+    const found = sorted.photos.slice(0, room);
+    const overLimit = sorted.photos.length - found.length;
+    setNotice(
+      overLimit || sorted.skipped.length ? { kind: 'leftOut', skipped: sorted.skipped, overLimit }
+      : found.length ? undefined
+      : { kind: 'nothing' },
+    );
     if (!found.length) return;
+    document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close());
     const ids = library.add(found);
     setFilter('all');
     startAtTop();
@@ -110,14 +113,14 @@ export function App() {
   return (
     <div className="app" data-view={view}>
       <a className="skip" href="#content" onClick={(e) => (e.preventDefault(), focusHeading())}>{t.app.skip}</a>
-      <Header count={photos.length} view={view} onAdd={openPicker} onSettings={() => settingsPanel.current?.showModal()} />
+      <Header count={photos.length} progress={progress} view={view} onAdd={openPicker} onSettings={() => settingsPanel.current?.showModal()} />
       <div className="messages">
         {removed > 0 && <UndoBar count={removed} onUndo={undo} onForget={() => library.forget()} />}
         {notice && <NoticeBar notice={notice} onClose={() => setNotice(undefined)} />}
       </div>
       <main id="content">
         {view === 'home' && (
-          <Home count={photos.length} backTo={backTo} onFiles={addFiles} onPick={openPicker} onSample={trySample} />
+          <Home count={photos.length} backTo={backTo} onPick={openPicker} onSample={trySample} />
         )}
         {view === 'photos' && (
           <Overview
@@ -143,6 +146,7 @@ export function App() {
       </main>
       <footer className="footer">{t.app.footer}</footer>
       <Settings ref={settingsPanel} settings={settings} onChange={change} />
+      <DropOverlay open={dragging} />
       <input
         ref={picker}
         type="file"
@@ -150,7 +154,7 @@ export function App() {
         hidden
         accept="image/jpeg,image/png,image/webp"
         onChange={(e) => {
-          addFiles([...(e.target.files ?? [])]);
+          if (e.target.files?.length) addFiles([...e.target.files]);
           e.target.value = ''; // lets the same file be picked again
         }}
       />

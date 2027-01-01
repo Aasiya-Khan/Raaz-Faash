@@ -56,6 +56,8 @@ export function openApp(options: BrowserContextOptions = LAPTOP) {
     app.page.on('console', (m) => m.type() === 'error' && app.errors.push(m.text()));
     app.page.on('pageerror', (e) => app.errors.push(String(e)));
     await app.page.goto(app.origin);
+    await app.page.getByRole('heading', { level: 1 }).waitFor();
+    await app.page.waitForTimeout(100); // for the listeners, which are added after the first paint
   });
   afterEach(async () => {
     await app.page.context().close();

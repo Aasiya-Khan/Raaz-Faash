@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import scene from '../assets/scene.svg';
 import { hrefFor, type Route } from '../routes';
+import { useMedia } from '../useMedia';
 import { useText } from '../useText';
 import { DropZone } from './DropZone';
 
@@ -14,12 +15,11 @@ const SECRETS = [
 interface Props {
   count: number;
   backTo: Route;
-  onFiles: (files: File[]) => void;
   onPick: () => void;
   onSample: () => void;
 }
 
-export function Home({ count, backTo, onFiles, onPick, onSample }: Props) {
+export function Home({ count, backTo, onPick, onSample }: Props) {
   const t = useText();
   return (
     <div className="home">
@@ -32,8 +32,8 @@ export function Home({ count, backTo, onFiles, onPick, onSample }: Props) {
           <a className="btn btn-solid home-back" href={hrefFor(backTo)}>{t.home.back(count)}</a>
         )}
       </div>
+      <DropZone onPick={onPick} onSample={onSample} />
       <Example />
-      <DropZone onFiles={onFiles} onPick={onPick} onSample={onSample} />
     </div>
   );
 }
@@ -41,12 +41,13 @@ export function Home({ count, backTo, onFiles, onPick, onSample }: Props) {
 /** The idea in one picture: peel the details off a made-up photo. */
 function Example() {
   const t = useText().home;
+  const touch = useMedia('(pointer: coarse)');
   const [peeled, setPeeled] = useState<number[]>([]);
   const done = peeled.length === SECRETS.length;
   return (
     <figure className="example">
       <div className="example-scene">
-        <div className="print"><img src={scene} width="1200" height="900" alt={t.sceneAlt} /></div>
+        <div className="print"><img src={scene} width="1200" height="900" alt={t.sceneAlt} draggable={false} /></div>
         <div className="tray">
           {SECRETS.map(({ kind, text }, i) => (
             <button
@@ -69,7 +70,7 @@ function Example() {
             {t.peelDone}{' '}
             <button type="button" className="text-button" onClick={() => setPeeled([])}>{t.peelAgain}</button>
           </>
-        ) : t.peelHint}
+        ) : touch ? t.peelHintTouch : t.peelHint}
       </figcaption>
     </figure>
   );

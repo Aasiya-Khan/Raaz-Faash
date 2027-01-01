@@ -35,6 +35,7 @@ export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHide
             src={showClean && cleanUrl ? cleanUrl : photo.previewUrl}
             width={turned ? height : width}
             height={turned ? width : height}
+            draggable={false}
             alt={showClean ? t.detail.cleanAlt(photo.name) : t.detail.originalAlt(photo.name)}
           />
         </div>
