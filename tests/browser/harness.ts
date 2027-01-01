@@ -34,6 +34,10 @@ export function openApp(options: BrowserContextOptions = LAPTOP, saved?: object)
     checked: () => app.page.waitForFunction(() => !document.querySelector('[aria-busy="true"]')),
     /** Waits until an opened photo has finished its entrance, so that things can be measured. */
     revealed: () => app.page.locator('[data-reveal="false"]').waitFor(),
+    /** Settings, or whichever panel is open. */
+    get panel() {
+      return app.page.getByRole('dialog');
+    },
     button: (name: string | RegExp) => app.page.getByRole('button', { name, exact: typeof name === 'string' }),
     hash: () => app.page.evaluate(() => location.hash),
     focused: () => app.page.evaluate(() => document.activeElement?.textContent ?? ''),
@@ -68,6 +72,13 @@ export function openApp(options: BrowserContextOptions = LAPTOP, saved?: object)
     expect(app.errors).toEqual([]);
   });
   return app;
+}
+
+/** Goes from Settings to the other language. */
+export async function speak(app: ReturnType<typeof openApp>, language: 'English' | 'Hinglish') {
+  await app.button('Settings').click();
+  await app.panel.getByRole('radio', { name: language }).check({ force: true });
+  await app.page.keyboard.press('Escape');
 }
 
 /** True if the whole element is on screen and nothing covers its middle. */

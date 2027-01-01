@@ -1,13 +1,17 @@
 import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { LANGUAGE } from './text';
 import { useMedia } from './useMedia';
 
 export const THEMES = ['sticker', 'filmi', 'casefile'] as const;
 export const MODES = ['system', 'light', 'dark'] as const;
+export const LANGUAGES = ['en', 'hinglish'] as const;
 export type Theme = (typeof THEMES)[number];
+export type Language = (typeof LANGUAGES)[number];
 
 export interface SettingsState {
   theme: Theme;
   mode: (typeof MODES)[number];
+  language: Language;
 }
 
 /** The only thing this app ever stores. Nothing about a photo belongs here. */
@@ -21,7 +25,7 @@ function load(): SettingsState {
     // Storage can be blocked, or hold something else. The defaults still work.
   }
   const known = <T extends string>(options: readonly T[], value: unknown): T => options.find((o) => o === value) ?? options[0]!;
-  return { theme: known(THEMES, saved.theme), mode: known(MODES, saved.mode) };
+  return { theme: known(THEMES, saved.theme), mode: known(MODES, saved.mode), language: known(LANGUAGES, saved.language) };
 }
 
 function save(settings: SettingsState) {
@@ -40,7 +44,8 @@ export function useSettings() {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.mode = dark ? 'dark' : 'light';
-  }, [settings.theme, dark]);
+    document.documentElement.lang = LANGUAGE[settings.language].tag;
+  }, [settings.theme, settings.language, dark]);
 
   const change = (part: Partial<SettingsState>) => {
     const next = { ...settings, ...part };

@@ -1,6 +1,6 @@
 import { useText } from '../useText';
 
-/** Points of a star with rounded company: a seal, as seen on jam jars and certificates. */
+/** A star with many points, like the seal on a jam jar or a certificate. */
 const SEAL = Array.from({ length: 36 }, (_, i) => {
   const turn = (i / 36) * 2 * Math.PI;
   const r = i % 2 ? 66 : 76;

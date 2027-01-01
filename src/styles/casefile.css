@@ -169,9 +169,19 @@
   .card::before { content: ''; position: absolute; z-index: 3; top: -0.45rem; left: 50%; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9 0 12%, #0000 15%), radial-gradient(circle, #d2323a 0 45%, #a81c27 48%); box-shadow: 2px 3px 2px rgb(0 0 0 / 0.4); translate: -50%; }
   .card a:hover .card-finding { text-decoration: underline; text-underline-offset: 3px; }
   .card-photo { background: color-mix(in srgb, var(--risk) 25%, var(--sheet)); }
-  .card .risk { align-self: flex-end; margin: -1.5rem 0.1rem 0 0; background: var(--sheet); font-size: 0.95rem; }
+  .card .risk { align-self: flex-end; margin: -1.5rem 0.1rem 0 0; background: var(--sheet); font-size: clamp(0.8rem, 3.7vw, 0.95rem); white-space: nowrap; }
   .card-finding { font-family: var(--font-type); font-weight: 400; }
   .red-string { z-index: 2; }
+  /* A luggage label, with a hole for the string. */
+  .share-row { padding: 1.1rem 1.5rem 1.1rem 4rem; color: #1d1f26; --ink: #1d1f26; rotate: -0.3deg; }
+  &[data-mode='dark'] .share-row { color: #f6eeda; --ink: #f6eeda; }
+  .share-row .paper { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45)); }
+  .share-row .paper > span:first-child {
+    background: var(--grain), var(--kraft); background-blend-mode: multiply;
+    clip-path: polygon(1.5rem 0, 100% 0, 100% 100%, 1.5rem 100%, 0 calc(100% - 1.5rem), 0 1.5rem);
+    mask: radial-gradient(circle 0.45rem at 1.9rem 50%, #0000 96%, #000);
+  }
+  .share-row .paper > span:last-child { inset: 50% auto auto 1.9rem; width: 2rem; height: 2rem; border: 0.45rem solid var(--margin); border-radius: 50%; translate: -50% -50%; }
   .together { --row: 1.6rem; padding: calc(var(--row) * 0.75) 1rem var(--row) 1.6rem; color: #22252d; --ink: #22252d; --focus: #22252d; }
   .together .paper > span:first-child { display: none; }
   .together .paper > span:last-child { rotate: 0.8deg; background: linear-gradient(90deg, #0000 1.1rem, #d8868a 0 calc(1.1rem + 1px), #0000 0), repeating-linear-gradient(#0000 0 calc(var(--row) - 1px), #c8b964 0 var(--row)), #ffec9c; box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 4px 7px -2px rgb(0 0 0 / 0.4); }
@@ -215,6 +225,24 @@
   .safe p { padding: 0.3rem 0.75rem 0.05rem; border: 6px double #54308c; border-radius: 4px; color: #54308c; font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; line-height: 1; text-transform: uppercase; white-space: nowrap; mask: var(--worn) 0 0 / 300px; }
   .safe span { display: inline; }
   .stage-scene:not(:has(.tray)) .safe { width: auto; }
+  /* The typed summary, taped in, with the facts marked. */
+  .story, .privacy {
+    background: linear-gradient(90deg, #0000 1.1rem, var(--margin) 0 calc(1.1rem + 1px), #0000 0), var(--sheet);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 4px 7px -2px rgb(0 0 0 / 0.35);
+  }
+  .more { align-items: start; }
+  .story { padding-left: 2.25rem; rotate: -0.4deg; }
+  .story .paper > span:first-child { inset: -0.55rem auto auto 50%; width: 7rem; height: 1.5rem; background: rgb(244 226 160 / 0.8); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); rotate: 1.6deg; translate: -50%; }
+  .story h2 { margin-top: 0.4rem; font-size: 1.5rem; }
+  .story mark { padding: 0.1em 0.3em 0; background: linear-gradient(100deg, #ffe27a00 0.05em, #ffe27a 0.25em calc(100% - 0.3em), #ffe27a00 calc(100% - 0.05em)); color: #22252d; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .story-sum { font-size: 1.25rem; }
+
+  .privacy { padding-left: 2.25rem; }
+  .privacy .paper { display: none; }
+  .privacy h2, .looks h2 { font-size: 1.5rem; }
+  .steps li::before { border: 3px solid currentColor; border-radius: 50%; color: var(--risk, var(--string)); font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; rotate: -7deg; }
+  .steps li:nth-child(2)::before { rotate: 4deg; }
+
   .findings { padding-left: 2.25rem; }
   .findings h2 { font-size: 1.5rem; }
   .findings dt { font-size: 1.2rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }

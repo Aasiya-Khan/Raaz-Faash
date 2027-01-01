@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { cleanName } from '../lib/clean';
 import { buildReport, stickers } from '../lib/report';
+import { countSecrets, totalOf } from '../lib/secrets';
 import { download, verifiedCopy, type Photo, type ReadyPhoto } from '../photos';
 import { focusHeading } from '../routes';
 import { useReveal } from '../useReveal';
@@ -10,6 +11,8 @@ import { MapWarning } from './MapWarning';
 import { PhotoStage } from './PhotoStage';
 import { RawTable } from './RawTable';
 import { RiskBadge } from './RiskBadge';
+import { ShareCard } from './ShareCard';
+import { Story } from './Story';
 import { ThumbBar } from './ThumbBar';
 
 interface Props {
@@ -67,6 +70,7 @@ function ReadyReport({ photo, index, onRemove, hideStickers, onHideStickers, ...
   const report = buildReport(metadata, t);
   const filled = report.sections.filter((s) => s.findings.length);
   const absent = report.sections.filter((s) => !s.findings.length && s.kind !== 'extra').map((s) => t.kinds[s.kind].toLowerCase());
+  const counts = countSecrets([metadata]);
   const copy = verifiedCopy(photo);
   const onDownload = copy && (() => {
     setShowClean(true);
@@ -106,27 +110,35 @@ function ReadyReport({ photo, index, onRemove, hideStickers, onHideStickers, ...
         </div>
       </article>
 
-      {filled.length > 0 && (
-        <section className="sheet findings">
-          <h2 className="headline">{t.detail.found}</h2>
-          <dl className="findings-grid">
-            {filled.map(({ kind, findings }) => (
-              <Group key={kind} title={t.kinds[kind]}>
-                {findings.map((f) => (
-                  <p key={f.label}>
-                    <span className="text-soft">{f.label}: </span>
-                    <span className="font-semibold">{f.value}</span>
-                  </p>
-                ))}
-                {kind === 'where' && metadata.facts.coordinates && <MapWarning coordinates={metadata.facts.coordinates} />}
-                {kind === 'extra' && photo.hiddenUrl && <img src={photo.hiddenUrl} alt={t.detail.thumbnailAlt} className="hidden-thumb" />}
-              </Group>
-            ))}
-          </dl>
-          {absent.length > 0 && <p className="mt-6 text-soft">{t.detail.notFound(absent.join(t.detail.or))}</p>}
-          <RawTable rows={metadata.raw} />
-        </section>
-      )}
+      <div className="more">
+        {metadata.hasMetadata && (
+          <Story facts={metadata.facts} quiet={showClean}>
+            {totalOf(counts) > 0 && <ShareCard counts={counts} photos={1} />}
+          </Story>
+        )}
+        {filled.length > 0 && (
+          <section className="sheet findings">
+            <h2 className="headline">{t.detail.found}</h2>
+            <dl className="findings-grid">
+              {filled.map(({ kind, findings }) => (
+                <Group key={kind} title={t.kinds[kind]}>
+                  {findings.map((f) => (
+                    <p key={f.label}>
+                      <span className="text-soft">{f.label}: </span>
+                      {/* Keeps "0.00150° W" in one piece. */}
+                      <span className="font-semibold">{f.value.replace(/° (?=[NSEW])/g, '°\u00a0')}</span>
+                    </p>
+                  ))}
+                  {kind === 'where' && metadata.facts.coordinates && <MapWarning coordinates={metadata.facts.coordinates} />}
+                  {kind === 'extra' && photo.hiddenUrl && <img src={photo.hiddenUrl} alt={t.detail.thumbnailAlt} className="hidden-thumb" />}
+                </Group>
+              ))}
+            </dl>
+            {absent.length > 0 && <p className="mt-6 text-soft">{t.detail.notFound(absent.join(t.detail.or))}</p>}
+            <RawTable rows={metadata.raw} />
+          </section>
+        )}
+      </div>
       {!filled.length && <RawTable rows={metadata.raw} />}
       <ThumbBar index={index} {...bar} onDownload={onDownload} />
     </>

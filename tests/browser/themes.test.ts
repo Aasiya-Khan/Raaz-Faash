@@ -11,7 +11,7 @@ describe('themes', () => {
   const stored = () => app.page.evaluate(() => ({ ...localStorage, ...sessionStorage }));
   const wear = async (name: string) => {
     await app.button('Settings').click();
-    await app.page.getByRole('radio', { name, exact: true }).check({ force: true });
+    await app.panel.getByRole('radio', { name, exact: true }).check({ force: true });
   };
   const fonts = () => [...new Set(app.requests.filter((u) => u.endsWith('.woff2')).map((u) => u.split('/').pop()!))];
 
@@ -41,7 +41,7 @@ describe('themes', () => {
   it('can be changed with the arrow keys alone', async () => {
     await app.button('Settings').focus();
     await app.page.keyboard.press('Enter');
-    await app.page.getByRole('radio', { name: 'Sticker' }).focus();
+    await app.panel.getByRole('radio', { name: 'Sticker' }).focus();
     await app.page.keyboard.press('ArrowRight');
     expect(await root('theme')).toBe('filmi');
     await app.page.keyboard.press('Escape');
@@ -53,10 +53,10 @@ describe('themes', () => {
     await app.add(...THREE);
     await app.checked();
     await wear('Filmi');
-    await app.page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+    await app.panel.getByRole('radio', { name: 'Dark' }).check({ force: true });
     const saved = await stored();
     expect(Object.keys(saved)).toEqual(['raaz-faash']);
-    expect(JSON.parse(saved['raaz-faash']!)).toEqual({ theme: 'filmi', mode: 'dark' });
+    expect(JSON.parse(saved['raaz-faash']!)).toEqual({ theme: 'filmi', mode: 'dark', language: 'en' });
     await app.page.goto(app.origin);
     await app.page.getByRole('heading', { level: 1 }).waitFor();
     expect([await root('theme'), await root('mode')]).toEqual(['filmi', 'dark']);
@@ -77,7 +77,7 @@ describe('themes', () => {
     await app.page.emulateMedia({ colorScheme: 'light' });
     await expect.poll(() => root('mode')).toBe('light');
     await app.button('Settings').click();
-    await app.page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+    await app.panel.getByRole('radio', { name: 'Dark' }).check({ force: true });
     expect(await root('mode')).toBe('dark');
   });
 

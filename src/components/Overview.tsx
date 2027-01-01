@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { findLinks, findPatterns } from '../lib/patterns';
 import { buildReport } from '../lib/report';
+import { countSecrets, totalOf } from '../lib/secrets';
 import type { LibraryState } from '../library';
 import { verifiedCopy, type Photo } from '../photos';
 import { hrefFor } from '../routes';
@@ -10,6 +11,7 @@ import { useText } from '../useText';
 import { Paper } from './Paper';
 import { RedString } from './RedString';
 import { RiskBadge, type Level } from './RiskBadge';
+import { ShareCard } from './ShareCard';
 
 export type Filter = Level | 'all';
 const FILTERS: Filter[] = ['all', 'high', 'medium', 'low', 'none', 'failed'];
@@ -33,8 +35,9 @@ export function Overview({ photos, progress, filter, onFilter, onZip, onClear }:
   const shown = photos.flatMap((photo, i) => (active === 'all' || levelOf(photo) === active ? [{ photo, number: i + 1 }] : []));
   const choices = FILTERS.filter(count);
   const copies = photos.filter(verifiedCopy).length;
-  const patterns = useMemo(() => findPatterns(photos.flatMap((p) => (p.status === 'ready' ? [p.metadata.facts] : [])), t), [photos, t]);
-
+  const read = useMemo(() => photos.flatMap((p) => (p.status === 'ready' ? [p.metadata] : [])), [photos]);
+  const patterns = useMemo(() => findPatterns(read.map((m) => m.facts), t), [read, t]);
+  const counts = useMemo(() => countSecrets(read), [read]);
   const links = useMemo(() => findLinks(photos.map((p) => (p.status === 'ready' ? p.metadata.facts : undefined))), [photos]);
 
   const title = t.overview.title(count('high') + count('medium'), photos.length);
@@ -74,6 +77,13 @@ export function Overview({ photos, progress, filter, onFilter, onZip, onClear }:
           </ul>
           {theme === 'casefile' && active === 'all' && links.length > 0 && <RedString links={links} />}
         </div>
+        {!progress && totalOf(counts) > 0 && (
+          <div className="share-row">
+            <Paper />
+            <p className="headline">{t.share.headline(totalOf(counts), read.length).map((line) => line.text).join(' ')}.</p>
+            <ShareCard counts={counts} photos={read.length} />
+          </div>
+        )}
       </section>
     </div>
   );

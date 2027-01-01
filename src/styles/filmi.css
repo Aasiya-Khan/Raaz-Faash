@@ -87,7 +87,7 @@
   .title-depth { fill: var(--title-depth); stroke: var(--title-depth); stroke-width: 7; stroke-linejoin: round; }
   .title-outline { fill: var(--title-edge); stroke: var(--title-edge); stroke-width: 7; stroke-linejoin: round; }
   .title-shine { fill: none; stroke: #fff6d8; stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
-  .shout { --fit: none; margin-top: 0.35rem; color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 11vw, 3.9rem); line-height: 0.95; }
+  .shout { --fit: none; margin-top: 0.35rem; color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 11vw, 3.9rem); line-height: 0.95; text-wrap: balance; }
   .shout > span { display: inline; white-space: normal; }
   .lede { margin-top: 0.5rem; }
 
@@ -108,7 +108,7 @@
 
   /* A big cinema ticket with punched edges. */
   .drop { padding: 1.35rem 2rem 1.4rem; color: var(--maroon); --ink: #3b0a14; --focus: #3b0a14; }
-  .drop .paper > span:first-child {
+  :is(.drop, .share-row) .paper > span:first-child {
     background: #fff0cd;
     mask: radial-gradient(circle 0.5rem at 0 50%, #0000 96%, #000) 0 0 / 51% 1.55rem repeat-y, radial-gradient(circle 0.5rem at 100% 50%, #0000 96%, #000) 100% 0 / 51% 1.55rem repeat-y;
   }
@@ -217,6 +217,23 @@
   .safe path { fill: #c62a17; stroke: #ffcf3a; stroke-width: 7; stroke-linejoin: round; }
   .safe p { color: #fff3d6; font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; line-height: 0.82; text-shadow: 0.05em 0.05em 0 #3b0a14; }
   .verdict-title { color: var(--loud); font-size: clamp(2.6rem, 11vw, 4rem); line-height: 0.95; }
+  /* A title card from a silent film. */
+  .story { padding: 2.6rem 2rem 2.4rem; background: #24060d; color: var(--cream); --focus: #ffcf3a; text-align: center; text-wrap: balance; }
+  .story .paper > span { inset: 0.7rem; border: 2px solid #ffcf3a; border-radius: 1.4rem; corner-shape: scoop; }
+  .story .paper > span:last-child { inset: 1.05rem; border-width: 1px; opacity: 0.7; }
+  .story h2 { color: #ffcf3a; font-size: 2.4rem; }
+  .story ul { margin-inline: auto; }
+  .story mark { color: #ffcf3a; font-weight: 600; }
+  .story-sum { font-size: 1.9rem; }
+
+  .privacy { padding: 1.75rem; background: var(--sheet); box-shadow: 0 0 0 3px var(--maroon); }
+  .privacy h2, .looks h2 { color: var(--loud); font-size: 2.4rem; }
+  .steps li { gap: 0.4rem; }
+  .steps li::before { color: var(--loud); font-family: var(--font-display); font-size: 3.6rem; font-weight: 700; line-height: 1; }
+  .looks { padding: 1.75rem; background: var(--sheet); box-shadow: 0 0 0 3px var(--maroon); }
+  .share-row { padding: 1.5rem 2rem; color: var(--maroon); --ink: #3b0a14; }
+  .share-row .headline { color: #b3200f; font-size: clamp(1.9rem, 5vw, 2.5rem); }
+
   .findings h2 { color: var(--loud); font-size: 2.3rem; }
   .findings dt { font-size: 1.75rem; }
   .thumb-bar { background: var(--maroon); color: var(--cream); --ink: #fff0cd; --focus: #ffcf3a; }

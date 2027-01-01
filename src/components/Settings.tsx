@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
-import { MODES, type SettingsState } from '../settings';
+import { LANGUAGES, MODES, type SettingsState } from '../settings';
 import { useText } from '../useText';
+import { Switch } from './Switch';
 import { ThemePicker } from './ThemePicker';
 
 interface Props {
@@ -21,18 +22,9 @@ export function Settings({ ref, settings, onChange }: Props) {
     >
       <div className="settings-inner">
         <h2 className="headline panel-title">{t.title}</h2>
-        <ThemePicker theme={settings.theme} onChange={(theme) => onChange({ theme })} />
-        <fieldset>
-          <legend>{t.mode}</legend>
-          <div className="switch">
-            {MODES.map((mode) => (
-              <label key={mode}>
-                <input type="radio" name="mode" value={mode} checked={settings.mode === mode} onChange={() => onChange({ mode })} />
-                <span>{t[mode]}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ThemePicker legend={t.theme} theme={settings.theme} onChange={(theme) => onChange({ theme })} />
+        <Switch legend={t.mode} options={MODES} labels={t} value={settings.mode} onChange={(mode) => onChange({ mode })} />
+        <Switch legend={t.language} options={LANGUAGES} labels={t.languages} value={settings.language} onChange={(language) => onChange({ language })} />
         <button type="button" className="btn btn-solid" onClick={() => ref.current?.close()}>{t.done}</button>
       </div>
     </dialog>

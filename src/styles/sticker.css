@@ -137,6 +137,12 @@
   .card-photo { border-radius: 0.25rem; background: var(--risk); }
   .card .risk { margin-top: -1.6rem; margin-left: 0.25rem; }
 
+  .share-row { margin-top: 2.25rem; padding: 2rem 0 2.1rem; color: var(--bright-ink); --ink: #1f1680; --sheet: #fff; }
+  .share-row .paper { inset: 0 -100vw; rotate: 0.5deg; }
+  .share-row .paper > span:first-child { --paper: var(--pink); inset: -0.4rem 0 0.6rem; rotate: -0.9deg; }
+  .share-row .paper > span:last-child { --paper: var(--lemon); }
+  .share-row .headline { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+
   .step { padding-inline: 0.75rem; border-radius: 99rem; }
   .step:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
   .strip-item { border: 3px solid #fff; border-radius: 0.5rem; background: var(--risk); }
@@ -168,6 +174,25 @@
     .verdict-reasons { animation: appear 0.2s calc(var(--last) + 0.16s) backwards; }
   }
   .verdict-title { font-size: clamp(2rem, 8.5vw, 3rem); }
+  /* What a stranger sees: a dark piece of paper, with the details stuck on it. */
+  .story { padding-block: 2.1rem 2.3rem; color: #f6f3ff; --focus: #f5ff5e; }
+  .story .paper > span:first-child { --paper: var(--pink); inset: 0.35rem -0.35rem -0.2rem 0.6rem; rotate: 0.7deg; }
+  .story .paper > span:last-child { --paper: #1f1680; }
+  .story h2 { font-size: 1.7rem; }
+  .story mark { display: inline-block; max-width: 100%; padding-inline: 0.55rem; border: 2px solid #fff; border-radius: 0.35rem 0.35rem 0.8rem 0.35rem; background: var(--kind); color: #1f1680; font-weight: 650; rotate: -1deg; }
+  .story li:nth-child(even) mark { rotate: 1deg; }
+  .story-sum { color: var(--lemon); font-size: 1.45rem; }
+  .story .btn { background: var(--lemon); color: #1f1680; box-shadow: none; }
+
+  .privacy { padding: 2.2rem 1.5rem 2.4rem; }
+  .privacy .paper { inset-inline: calc(-1 * var(--gutter)); }
+  .privacy .paper > span:first-child { display: none; }
+  .privacy .paper > span:last-child { --paper: var(--sheet); --die: var(--rule); }
+  .privacy h2, .looks h2 { font-size: 1.7rem; }
+  .steps li::before { border: 3px solid #fff; border-radius: 50%; background: var(--lemon); color: #1f1680; box-shadow: 0 2px 2px rgb(31 22 128 / 0.35); font-family: var(--font-display); font-size: 1.5rem; font-stretch: 120%; font-weight: 850; rotate: -6deg; }
+  .steps li:nth-child(2)::before { background: var(--pink); rotate: 5deg; }
+  .steps li:nth-child(3)::before { background: #63f0b0; rotate: -3deg; }
+
   .findings h2 { font-size: 1.6rem; }
   .findings dt { font-size: 1.25rem; }
   .thumb-bar { background: var(--field); box-shadow: 0 -1px 0 var(--rule); }
@@ -182,6 +207,8 @@
       mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 21px) 100% no-repeat, var(--torn-right) 100% 0 / 22px 900px repeat-y;
     }
     .stage .paper > span:last-child::after { inset: 0 6px 0 0; mask-position: 0 0, 100% -300px; }
+    .privacy { padding-inline: 2rem; }
+    .privacy .paper { inset-inline: 0; }
   }
 }
 

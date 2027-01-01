@@ -23,7 +23,8 @@ body { background: var(--field); color: var(--ink); font-family: var(--font-body
 :focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 [tabindex='-1']:focus-visible { outline: none; } /* focused by script, not operable */
 
-.app { display: flex; flex-direction: column; min-height: 100dvh; overflow-x: clip; }
+/* Nothing decorative may make the page wider or longer than what is on it. */
+.app { display: flex; flex-direction: column; min-height: 100dvh; overflow: clip; }
 .bar-inner, main, .messages, .footer { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: var(--gutter); }
 main { flex: 1; }
 
@@ -49,8 +50,8 @@ main { flex: 1; }
 /* What something is made of. It sits behind the words of whatever holds it. */
 .paper { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .paper > span, .paper > span::before, .paper > span::after { position: absolute; inset: 0; }
-.bar, .drop, .together, .stage, .thumb-bar, .overlay-inner { isolation: isolate; }
-.drop, .stage, .together, .overlay-inner, .home-words { position: relative; }
+.bar, .drop, .together, .share-row, .stage, .story, .privacy, .thumb-bar, .overlay-inner { isolation: isolate; }
+.drop, .stage, .story, .together, .share-row, .privacy, .overlay-inner, .home-words { position: relative; }
 
 /* Loud lettering, one line at a time. Shout.tsx fits each line to the width, in the way the theme's --fit asks for. */
 .shout { contain: inline-size; } /* the lines follow the box, never the other way round */
@@ -85,11 +86,26 @@ main { flex: 1; }
 .drop-words { display: grid; gap: 0.5rem; max-width: 34rem; }
 .drop-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 @media (min-width: 64rem) {
-  .home { grid-template: 'words example' auto 'drop example' auto / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; }
+  .home { grid-template: 'words example' auto 'drop example' auto 'privacy looks' auto / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; }
   .home-words { grid-area: words; }
   .drop { grid-area: drop; }
   .example { grid-area: example; }
+  .privacy { grid-area: privacy; }
+  .looks { grid-area: looks; }
 }
+
+/* Further down Home: a promise to test, and looks to try on. */
+.privacy, .looks { align-self: start; margin-top: 2.5rem; }
+.privacy { padding: 1.5rem; }
+.privacy h2 + p { margin-top: 0.4rem; }
+.steps { display: grid; gap: 1rem; margin-top: 1.25rem; counter-reset: step; }
+.steps li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.9rem; align-items: center; counter-increment: step; }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 3rem; height: 3rem; }
+.privacy-offline:not(:empty) { margin-top: 1.25rem; font-weight: 650; }
+.privacy-small { display: grid; gap: 0.6rem; max-width: 65ch; margin-top: 1.25rem; font-size: 0.9375rem; }
+.looks { display: grid; gap: 1.5rem; }
+.looks legend { margin-bottom: 0.75rem; font-weight: 650; }
+.looks .switch { width: fit-content; }
 
 /* Keeps the last word of a heading from sitting alone. */
 .headline { text-wrap: balance; }
@@ -151,6 +167,8 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
   .overview[data-together='false'] .overview-grid { grid-column: 1 / -1; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1rem; }
 }
+.share-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.75rem; padding: 1.1rem 1.5rem; }
+.share-row .headline { font-size: 1.5rem; }
 
 /* One photo */
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-block: 0.5rem 2rem; touch-action: pan-y pinch-zoom; }
@@ -178,6 +196,14 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .file-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.75rem; }
 .file-name { min-width: 0; color: var(--soft); font-size: 0.875rem; overflow-wrap: anywhere; }
 .plain-report { padding: 1.5rem; }
+
+/* What it adds up to, next to the list it came from */
+.more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.story { padding: 1.5rem; overflow-wrap: anywhere; }
+.story ul { display: grid; gap: 0.7rem; max-width: 60ch; margin-top: 1rem; }
+.story mark { background: none; color: inherit; }
+.story-sum { margin-top: 1.25rem; }
+.story .btn { margin-top: 1.25rem; }
 
 .findings { padding: 1.25rem; }
 .findings-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.5rem; margin-top: 1.25rem; overflow-wrap: anywhere; }
@@ -208,6 +234,8 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
   .stage { padding: 1.25rem; }
   .stage .print img { max-height: min(50dvh, 30rem); }
   .verdict { padding: 1.75rem 2rem; }
+  .more:not(:has(> :only-child)) { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .story { padding: 2rem; }
   .findings { padding: 2rem; }
   .findings-grid { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 }
@@ -222,6 +250,19 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
 .picker-option { position: relative; display: grid; gap: 0.4rem; cursor: pointer; text-align: center; font-weight: 650; }
 .picker-option input { position: absolute; opacity: 0; }
+/* A card to show off with, next to what is and isn't on it */
+.share { width: min(50rem, calc(100% - 2rem)); padding: 0; }
+.share-inner { display: grid; gap: 1.25rem; padding: 1.5rem; }
+.share-card { display: grid; place-items: center; height: min(46dvh, 30rem); }
+.share-card img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
+.share-words { display: grid; gap: 0.75rem; align-content: center; }
+.share-status { font-weight: 650; }
+.share-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+@media (min-width: 48rem) {
+  .share-inner { grid-template-columns: auto minmax(0, 1fr); gap: 2rem; padding: 2rem; }
+  .share-card { width: min(24rem, 58.4dvh); height: min(30rem, 73dvh); }
+}
+
 .preview { display: block; width: 100%; height: auto; border-radius: 0.375rem; }
 .picker-option input:checked + .preview { outline: 4px solid var(--ink); outline-offset: 2px; }
 .picker-option input:focus-visible + .preview { outline: 4px double var(--ink); outline-offset: 4px; }
