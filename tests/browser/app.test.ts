@@ -115,10 +115,12 @@ it('handles good, empty, damaged and unsupported files together', async () => {
   );
   await page.getByText(/HEIC photos aren't supported/).waitFor();
   await page.getByText(/damaged or incomplete/).waitFor();
-  await page.getByText(/doesn’t make the photo anonymous/).waitFor();
   const { name, bytes } = await downloaded(/as zip/i);
   expect(name).toBe('clean-photos.zip');
   const files = unzipSync(bytes);
   expect(Object.keys(files)).toEqual(['photo-1-clean.png', 'photo-2-clean.webp']);
   for (const f of Object.values(files)) expect((await readMetadata(new Uint8Array(f))).hasMetadata).toBe(false);
+  // Each photo's report is now on its own view.
+  await page.getByRole('link', { name: /gps\.webp/ }).click();
+  await page.getByText(/doesn’t make the photo anonymous/).waitFor();
 });

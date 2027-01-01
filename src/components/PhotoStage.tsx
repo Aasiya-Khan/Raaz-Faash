@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react';
 import { stickers } from '../lib/report';
-import type { ReadyPhoto } from '../photos';
+import { verifiedCopy, type Photo, type ReadyPhoto } from '../photos';
+import { useText } from '../useText';
 
 interface Props {
-  photo: ReadyPhoto;
-  name: string;
+  photo: Photo & ReadyPhoto;
   showClean: boolean;
   onShowClean: (clean: boolean) => void;
+  hideStickers: boolean;
+  onHideStickers: (hide: boolean) => void;
 }
 
-/** The photo with its leaked details stuck on. They peel off on the clean copy. */
-export function PhotoStage({ photo, name, showClean, onShowClean }: Props) {
+/** The photo with its secrets stuck along the bottom edge, where they can't cover what matters. */
+export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHideStickers }: Props) {
+  const t = useText();
   const [cleanUrl, setCleanUrl] = useState<string>();
-  const verified = photo.clean?.verification.clean ? photo.clean.blob : undefined;
+  const verified = verifiedCopy(photo)?.blob;
   useEffect(() => {
     if (!verified) return;
     const url = URL.createObjectURL(verified);
@@ -20,39 +23,45 @@ export function PhotoStage({ photo, name, showClean, onShowClean }: Props) {
     return () => URL.revokeObjectURL(url);
   }, [verified]);
 
-  const labels = stickers(photo.metadata.facts);
+  const labels = stickers(photo.metadata.facts, t);
   const canCompare = !!cleanUrl && photo.metadata.hasMetadata;
+  const { width, height } = photo.metadata.parsed;
+  const turned = photo.metadata.orientation >= 5;
   return (
-    <div className={`on-bright flex flex-col justify-between gap-5 p-5 text-blue transition-colors duration-500 ${showClean ? 'bg-mint' : 'bg-risk'}`}>
-      <div className="relative my-auto flex min-h-56 items-center justify-center overflow-hidden py-2">
-        <img
-          src={showClean && cleanUrl ? cleanUrl : photo.previewUrl}
-          alt={showClean ? `Clean copy of ${name}` : `Your photo, ${name}`}
-          className="max-h-112 max-w-full rounded-md object-contain"
-        />
+    <div className="stage" data-clean={showClean}>
+      <div className="stage-scene">
+        <div className="print">
+          <img
+            src={showClean && cleanUrl ? cleanUrl : photo.previewUrl}
+            width={turned ? height : width}
+            height={turned ? width : height}
+            alt={showClean ? t.detail.cleanAlt(photo.name) : t.detail.originalAlt(photo.name)}
+          />
+        </div>
         {labels.length > 0 && (
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-4 flex flex-col items-start gap-1.5">
+          <ul aria-hidden="true" className="tray" hidden={hideStickers}>
             {labels.map((s) => (
-              <span key={s.text} data-kind={s.kind} className={`sticker ${showClean ? 'peeled' : ''}`}>
-                {s.text}
-              </span>
+              <li key={s.text} data-kind={s.kind} className={`sticker ${showClean ? 'peeled' : ''}`}>{s.text}</li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
-      {canCompare && (
-        <div role="group" aria-label="Which version to show" className="flex self-center rounded-full bg-white/60 p-1">
-          {[false, true].map((clean) => (
-            <button
-              key={String(clean)}
-              type="button"
-              aria-pressed={showClean === clean}
-              className={`min-h-11 cursor-pointer rounded-full px-5 font-semibold ${showClean === clean ? 'bg-blue text-white' : ''}`}
-              onClick={() => onShowClean(clean)}
-            >
-              {clean ? 'Clean copy' : 'Original'}
+      {(canCompare || labels.length > 0) && (
+        <div className="stage-controls">
+          {canCompare && (
+            <div role="group" aria-label={t.detail.versions} className="switch">
+              {[false, true].map((clean) => (
+                <button key={String(clean)} type="button" aria-pressed={showClean === clean} onClick={() => onShowClean(clean)}>
+                  {clean ? t.detail.clean : t.detail.original}
+                </button>
+              ))}
+            </div>
+          )}
+          {labels.length > 0 && !showClean && (
+            <button type="button" className="text-button" aria-pressed={hideStickers} onClick={() => onHideStickers(!hideStickers)}>
+              {t.detail.hideStickers}
             </button>
-          ))}
+          )}
         </div>
       )}
     </div>

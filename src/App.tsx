@@ -1,171 +1,159 @@
-import { useEffect, useRef, useState } from 'react';
-import { DropZone } from './components/DropZone';
-import { Hero } from './components/Hero';
-import { PhotoReport } from './components/PhotoReport';
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
+import { Detail } from './components/Detail';
+import { Header } from './components/Header';
+import { Home } from './components/Home';
+import { NoticeBar, UndoBar, type Notice } from './components/Messages';
+import { Overview, type Filter } from './components/Overview';
+import { Settings } from './components/Settings';
+import { sortFiles } from './files';
 import { cleanName } from './lib/clean';
-import { findPatterns } from './lib/patterns';
 import { makeSamplePhoto } from './lib/samplePhoto';
 import { makeZip } from './lib/zip';
-import { download, processPhoto, releasePhoto, type Photo, type PhotoState } from './photos';
-
-const plural = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
-
-function summary(photos: Photo[]): string {
-  const working = photos.filter((p) => p.status === 'working').length;
-  if (working) return `Checking ${plural(working)}…`;
-  const ready = photos.filter((p) => p.status === 'ready');
-  const count = (level: string) => ready.filter((p) => p.report.risk.level === level).length;
-  const parts = [
-    [count('high'), 'high risk'], [count('medium'), 'medium risk'], [count('low'), 'low risk'],
-    [count('none'), 'with nothing found'], [photos.length - ready.length, 'not checked'],
-  ].filter(([n]) => n);
-  return `${plural(photos.length)}: ${parts.map(([n, label]) => `${n} ${label}`).join(', ')}.`;
-}
-
-/** One bad photo must not stop the ones queued behind it. */
-const unexpected = (): PhotoState => ({ status: 'failed', message: 'Something went wrong while checking this photo.' });
+import { Library } from './library';
+import { download, verifiedCopy, type Photo } from './photos';
+import { focusHeading, go, useRoute, useViewChange, type Route } from './routes';
+import { useSettings } from './settings';
+import { useText } from './useText';
 
 export function App() {
-  const [photos, setPhotos] = useState<Photo[]>([]);
-  const [notice, setNotice] = useState('');
-  const [dim, setDim] = useState(false);
-  const nextId = useRef(1);
-  const queue = useRef(Promise.resolve());
-  const live = useRef(new Set<number>());
-  const results = useRef<HTMLHeadingElement>(null);
+  const t = useText();
+  const [library] = useState(() => new Library());
+  const { photos, removed, progress } = useSyncExternalStore(library.subscribe, library.getState);
+  const { settings, change } = useSettings();
+  const [notice, setNotice] = useState<Notice>();
+  const [filter, setFilter] = useState<Filter>('all');
+  const [hideStickers, setHideStickers] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const settingsPanel = useRef<HTMLDialogElement>(null);
 
+  // The address can name photos that aren't here, such as after a reload. Show the nearest view that exists.
+  const route = useRoute();
+  const index = route.view === 'photo' ? photos.findIndex((p) => p.id === route.id) : -1;
+  const view = !photos.length ? 'home' : route.view === 'photo' && index < 0 ? 'photos' : route.view;
   useEffect(() => {
-    document.documentElement.dataset.theme = dim ? 'dim' : 'light';
-  }, [dim]);
+    if (view !== 'photo' && view !== route.view) go({ view }, { replace: true });
+  }, [view, route.view]);
+  const { startAtTop } = useViewChange(view, view === 'photo' ? `photo ${photos[index]!.id}` : view);
 
-  // Without this, a photo dropped beside the target would replace the page.
+  const title =
+    view === 'home' ? t.titles.home : view === 'photos' ? t.titles.photos : t.titles.photo(index + 1, photos.length);
   useEffect(() => {
+    document.title = title;
+  }, [title]);
+
+  const pasted = useEffectEvent((files: File[]) => addFiles(files));
+  useEffect(() => {
+    const paste = (e: ClipboardEvent) => pasted([...(e.clipboardData?.files ?? [])]);
+    // Without this, a photo dropped beside the target would replace the page.
     const stop = (e: DragEvent) => e.preventDefault();
+    window.addEventListener('paste', paste);
     window.addEventListener('dragover', stop);
     window.addEventListener('drop', stop);
     return () => {
+      window.removeEventListener('paste', paste);
       window.removeEventListener('dragover', stop);
       window.removeEventListener('drop', stop);
     };
   }, []);
 
-  useEffect(() => {
-    const paste = (e: ClipboardEvent) => addFiles([...(e.clipboardData?.files ?? [])]);
-    window.addEventListener('paste', paste);
-    return () => window.removeEventListener('paste', paste);
-  }, []);
-
-  function addFiles(files: File[]) {
+  async function addFiles(files: File[]) {
     if (!files.length) return;
-    setNotice('');
-    const added = files.map((file) => ({ id: nextId.current++, file }));
-    for (const { id } of added) live.current.add(id);
-    setPhotos((all) => [...all, ...added.map(({ id, file }): Photo => ({ id, name: file.name, status: 'working' }))]);
-    requestAnimationFrame(() => results.current?.focus());
-    // One at a time: several large photos at once can exhaust a phone's memory.
-    for (const { id, file } of added) {
-      queue.current = queue.current.then(async () => {
-        if (!live.current.has(id)) return;
-        const done: Photo = { id, name: file.name, ...(await processPhoto(file).catch(unexpected)) };
-        if (live.current.has(id)) setPhotos((all) => all.map((p) => (p.id === id ? done : p)));
-        else releasePhoto(done);
-      });
-    }
-  }
-
-  function clearAll() {
-    live.current.clear();
-    photos.forEach(releasePhoto);
-    setPhotos([]);
-    setNotice('');
-  }
-
-  function remove(photo: Photo) {
-    live.current.delete(photo.id);
-    releasePhoto(photo);
-    setPhotos((all) => all.filter((p) => p.id !== photo.id));
-    results.current?.focus();
+    const { photos: found, skipped } = await sortFiles(files);
+    setNotice(skipped.length ? { kind: 'skipped', files: skipped } : undefined);
+    if (!found.length) return;
+    const ids = library.add(found);
+    setFilter('all');
+    startAtTop();
+    go(ids.length === 1 ? { view: 'photo', id: ids[0]! } : { view: 'photos' });
+    requestAnimationFrame(focusHeading); // for when the overview was already open
   }
 
   async function trySample() {
     try {
-      addFiles([await makeSamplePhoto()]);
+      await addFiles([await makeSamplePhoto()]);
     } catch {
-      setNotice('The sample photo couldn’t be made in this browser. Try one of your own.');
+      setNotice({ kind: 'sampleFailed' });
     }
   }
 
-  const downloadable = photos.flatMap((p, i) =>
-    p.status === 'ready' && p.clean?.verification.clean ? [{ name: cleanName(i + 1, p.clean.format), blob: p.clean.blob }] : [],
-  );
+  function remove(photo: Photo) {
+    const at = photos.indexOf(photo);
+    const next = photos[at + 1] ?? photos[at - 1];
+    library.remove([photo.id]);
+    go(next ? { view: 'photo', id: next.id } : { view: 'home' }, { replace: true });
+  }
+
+  function undo() {
+    const ids = library.undo();
+    go(ids.length === 1 ? { view: 'photo', id: ids[0]! } : { view: 'photos' }, { replace: view !== 'home' });
+  }
 
   async function downloadZip() {
     try {
       const files = await Promise.all(
-        downloadable.map(async ({ name, blob }) => ({ name, bytes: new Uint8Array(await blob.arrayBuffer()) })),
+        photos.flatMap((p, i) => {
+          const copy = verifiedCopy(p);
+          if (!copy) return [];
+          return [copy.blob.arrayBuffer().then((b) => ({ name: cleanName(i + 1, copy.format), bytes: new Uint8Array(b) }))];
+        }),
       );
       download(new Blob([makeZip(files)], { type: 'application/zip' }), 'clean-photos.zip');
-      setNotice('');
+      setNotice(undefined);
     } catch {
-      setNotice('The ZIP couldn’t be made, probably because the photos are too large. Download them one at a time.');
+      setNotice({ kind: 'zipFailed' });
     }
   }
 
-  const empty = photos.length === 0;
-  const patterns = findPatterns(photos.flatMap((p) => (p.status === 'ready' ? [p.metadata.facts] : [])));
-  return (
-    <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-8">
-      <header className="flex items-center justify-between py-4">
-        <p className="font-display text-xl font-extrabold">Raaz Faash</p>
-        <button
-          type="button"
-          aria-pressed={dim}
-          className="min-h-11 cursor-pointer font-semibold underline underline-offset-4"
-          onClick={() => setDim(!dim)}
-        >
-          Dark mode
-        </button>
-      </header>
-      <main>
-        {empty ? <Hero /> : <h1 className="sr-only">Raaz Faash results</h1>}
-        {empty && <DropZone compact={false} onFiles={addFiles} onSample={trySample} />}
-        {notice && <p role="alert" className="mt-4 font-semibold">{notice}</p>}
+  const openPicker = () => picker.current?.click();
+  const backTo: Route = photos.length === 1 ? { view: 'photo', id: photos[0]!.id } : { view: 'photos' };
 
-        {!empty && (
-          <section className="mt-2" aria-label="Results">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <h2 ref={results} tabIndex={-1} role="status" className="text-lg font-semibold outline-none">
-                {summary(photos)}
-              </h2>
-              <div className="flex flex-wrap gap-3">
-                {downloadable.length > 1 && (
-                  <button type="button" className="btn btn-solid" onClick={downloadZip}>
-                    Download all {downloadable.length} as ZIP
-                  </button>
-                )}
-                <button type="button" className="btn btn-line" onClick={clearAll}>
-                  Clear all
-                </button>
-              </div>
-            </div>
-            {patterns.length > 0 && (
-              <section className="on-bright mb-6 rounded-lg bg-pink p-6 text-blue sm:p-8">
-                <h3 className="headline text-3xl sm:text-4xl">Together, they say even more</h3>
-                <ul className="mt-4 max-w-prose list-disc space-y-2 pl-5">
-                  {patterns.map((p) => <li key={p}>{p}</li>)}
-                </ul>
-              </section>
-            )}
-            <div className="space-y-6">
-              {photos.map((p, i) => <PhotoReport key={p.id} photo={p} number={i + 1} onRemove={() => remove(p)} />)}
-              <DropZone compact onFiles={addFiles} onSample={trySample} />
-            </div>
-          </section>
+  return (
+    <div className="app" data-view={view}>
+      <a className="skip" href="#content" onClick={(e) => (e.preventDefault(), focusHeading())}>{t.app.skip}</a>
+      <Header count={photos.length} view={view} onAdd={openPicker} onSettings={() => settingsPanel.current?.showModal()} />
+      <div className="messages">
+        {removed > 0 && <UndoBar count={removed} onUndo={undo} onForget={() => library.forget()} />}
+        {notice && <NoticeBar notice={notice} onClose={() => setNotice(undefined)} />}
+      </div>
+      <main id="content">
+        {view === 'home' && (
+          <Home count={photos.length} backTo={backTo} onFiles={addFiles} onPick={openPicker} onSample={trySample} />
+        )}
+        {view === 'photos' && (
+          <Overview
+            photos={photos}
+            progress={progress}
+            filter={filter}
+            onFilter={setFilter}
+            onZip={downloadZip}
+            onClear={() => library.remove(photos.map((p) => p.id))}
+          />
+        )}
+        {view === 'photo' && (
+          <Detail
+            photos={photos}
+            index={index}
+            // Moving between photos stays one step in the history, so Back leaves the photos.
+            onGo={(i) => go({ view: 'photo', id: photos[i]!.id }, { replace: true })}
+            onRemove={remove}
+            hideStickers={hideStickers}
+            onHideStickers={setHideStickers}
+          />
         )}
       </main>
-      <footer className="mt-12 max-w-prose text-sm text-soft">
-        Everything happens in your browser. This page blocks its own network requests, so it can’t upload your photos.
-      </footer>
+      <footer className="footer">{t.app.footer}</footer>
+      <Settings ref={settingsPanel} settings={settings} onChange={change} />
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        hidden
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e) => {
+          addFiles([...(e.target.files ?? [])]);
+          e.target.value = ''; // lets the same file be picked again
+        }}
+      />
     </div>
   );
 }

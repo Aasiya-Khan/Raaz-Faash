@@ -1,12 +1,8 @@
 import type { RiskLevel } from '../lib/riskRules';
+import { useText } from '../useText';
 
-const LABELS: Record<RiskLevel, string> = {
-  high: 'High risk',
-  medium: 'Medium risk',
-  low: 'Low risk',
-  none: 'Nothing found',
-};
+export type Level = RiskLevel | 'failed' | 'working';
 
-export const RiskBadge = ({ level }: { level: RiskLevel }) => (
-  <p data-risk={level} className="inline-block rounded-full bg-risk px-3.5 py-1 font-semibold text-blue">{LABELS[level]}</p>
+export const RiskBadge = ({ level }: { level: Level }) => (
+  <span data-risk={level} className="risk">{useText().risk[level]}</span>
 );

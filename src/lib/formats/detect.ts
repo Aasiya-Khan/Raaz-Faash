@@ -1,3 +1,4 @@
+import { en, type Text } from '../../text';
 import { hasAscii } from './bytes';
 import type { Format } from './types';
 
@@ -19,16 +20,6 @@ export function detectFormat(b: Uint8Array): Detected {
   return 'unknown';
 }
 
-export function unsupportedMessage(kind: Detected, size: number): string {
-  if (size === 0) return 'This file is empty.';
-  switch (kind) {
-    case 'heic':
-      return "HEIC photos aren't supported yet. Export or share the photo as a JPEG, then try again.";
-    case 'avif':
-    case 'gif':
-    case 'tiff':
-      return `${kind.toUpperCase()} files aren't supported. Use a JPEG, PNG or WebP.`;
-    default:
-      return "This doesn't look like a JPEG, PNG or WebP photo.";
-  }
-}
+/** Why a file can't be used. The words are in text.ts. */
+export const unsupportedMessage = (kind: Detected, size: number, text: Text = en): string =>
+  size === 0 ? text.unsupported.empty : text.unsupported[kind in text.unsupported ? (kind as keyof Text['unsupported']) : 'unknown'];

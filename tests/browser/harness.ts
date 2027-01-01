@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { chromium, type Browser, type BrowserContextOptions, type Locator, type Page } from 'playwright';
+import { preview, type PreviewServer } from 'vite';
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from 'vitest';
+import { exifSegment, insertIntoJpeg, type ExifInput } from '../../src/lib/exifWriter';
+import * as fx from '../fixtures';
+
+export const LAPTOP = { viewport: { width: 1366, height: 768 } };
+export const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+
+type File = [name: string, bytes: Uint8Array];
+
+/** A JPEG with the given metadata. Without any, it is a plain picture. */
+export const photo = (exif?: ExifInput) => (exif ? insertIntoJpeg(fx.plainJpeg(), exifSegment(exif)) : fx.plainJpeg());
+/** Three photos that rate high, low and nothing found. */
+export const THREE: File[] = [
+  ['holiday-with-sam.jpg', photo(fx.fullExif)],
+  ['edited.jpg', photo({ ifd0: { 0x0131: 'Editor 9' } })],
+  ['plain.jpg', photo()],
+];
+
+/** Opens the built app in Chrome before each test, and fails the test on any page error. */
+export function openApp(options: BrowserContextOptions = LAPTOP) {
+  let server: PreviewServer;
+  let browser: Browser;
+  const app = {
+    page: undefined as unknown as Page,
+    requests: [] as string[],
+    errors: [] as string[],
+    origin: 'http://localhost:4319/',
+    add: (...files: File[]) =>
+      app.page.setInputFiles('input[type=file]', files.map(([name, b]) => ({ name, mimeType: '', buffer: Buffer.from(b) }))),
+    /** Waits until every photo has been checked. */
+    checked: () => app.page.waitForFunction(() => !document.querySelector('[aria-busy="true"]')),
+    button: (name: string | RegExp) => app.page.getByRole('button', { name, exact: typeof name === 'string' }),
+    hash: () => app.page.evaluate(() => location.hash),
+    focused: () => app.page.evaluate(() => document.activeElement?.textContent ?? ''),
+    async downloaded(button: Locator) {
+      const [file] = await Promise.all([app.page.waitForEvent('download'), button.click()]);
+      return { name: file.suggestedFilename(), bytes: new Uint8Array(readFileSync(await file.path())) };
+    },
+  };
+
+  beforeAll(async () => {
+    server = await preview({ preview: { port: 4319, strictPort: true }, logLevel: 'silent' });
+    browser = await chromium.launch({ channel: 'chrome' });
+  });
+  afterAll(async () => {
+    await browser?.close();
+    await server?.close();
+  });
+  beforeEach(async () => {
+    app.requests.length = app.errors.length = 0;
+    app.page = await (await browser.newContext(options)).newPage();
+    app.page.on('request', (r) => app.requests.push(r.url()));
+    app.page.on('console', (m) => m.type() === 'error' && app.errors.push(m.text()));
+    app.page.on('pageerror', (e) => app.errors.push(String(e)));
+    await app.page.goto(app.origin);
+  });
+  afterEach(async () => {
+    await app.page.context().close();
+    expect(app.errors).toEqual([]);
+  });
+  return app;
+}
+
+/** True if the whole element is on screen and nothing covers its middle. */
+export const onScreen = (element: Locator) =>
+  element.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && el.contains(top);
+  });

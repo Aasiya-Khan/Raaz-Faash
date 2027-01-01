@@ -1,23 +1,48 @@
 import { cleanPhoto, type CleanResult } from './lib/clean';
-import { CorruptFileError, fileTypes, UnsupportedFileError, type Bytes } from './lib/formats';
+import { CorruptFileError, fileTypes, type Bytes } from './lib/formats';
 import { readMetadata, type PhotoMetadata } from './lib/readMetadata';
-import { buildReport, type Report } from './lib/report';
+import { rateRisk, type RiskLevel } from './lib/riskRules';
+import type { Text } from './text';
 
 export interface ReadyPhoto {
   status: 'ready';
   metadata: PhotoMetadata;
-  report: Report;
+  level: RiskLevel;
   previewUrl: string;
-  thumbnailUrl?: string;
+  /** A small upright copy for cards and the strip. */
+  smallUrl: string;
+  /** The thumbnail that was hidden inside the file. */
+  hiddenUrl?: string;
   clean?: Omit<CleanResult, 'bytes'> & { blob: Blob };
-  cleanError?: string;
+  cleanError?: keyof Text['clean']['errors'];
 }
-export type PhotoState = { status: 'working' } | { status: 'failed'; message: string } | ReadyPhoto;
+export type PhotoState = { status: 'working' } | { status: 'failed'; reason: keyof Text['failures'] } | ReadyPhoto;
 export type Photo = { id: number; name: string } & PhotoState;
 
 const toBlob = (bytes: Bytes, mime: string) => new Blob([bytes], { type: mime });
 
-/** A file can have a sound structure but a picture the browser can't draw. */
+/** Draws a small copy, so a grid of 30 photos stays light. Undefined if the browser can't draw the picture at all. */
+async function drawSmall(blob: Blob): Promise<Blob | undefined> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch {
+    return undefined; // a file can have a sound structure around a broken picture
+  }
+  const { width, height } = bitmap;
+  const scale = Math.min(1, 360 / Math.min(width, height), 1440 / Math.max(width, height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext('2d');
+  if (ctx) ctx.imageSmoothingQuality = 'high';
+  ctx?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const small = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.85));
+  canvas.width = canvas.height = 0; // frees memory promptly on iOS
+  return small ?? blob;
+}
+
 async function canDraw(blob: Blob): Promise<boolean> {
   try {
     (await createImageBitmap(blob)).close();
@@ -34,41 +59,45 @@ export async function processPhoto(file: File): Promise<PhotoState> {
     bytes = new Uint8Array(await file.arrayBuffer());
     metadata = await readMetadata(bytes);
   } catch (error) {
-    if (error instanceof UnsupportedFileError) return { status: 'failed', message: error.message };
-    if (error instanceof CorruptFileError) {
-      return { status: 'failed', message: 'This photo is damaged or incomplete, so it can’t be checked safely.' };
-    }
-    return { status: 'failed', message: 'This file couldn’t be opened. It may be too large, or may have been moved.' };
+    return { status: 'failed', reason: error instanceof CorruptFileError ? 'damaged' : 'unopenable' };
   }
 
   const original = toBlob(bytes, fileTypes[metadata.parsed.format].mime);
-  if (!(await canDraw(original))) {
-    return { status: 'failed', message: 'This photo is damaged, and your browser can’t display it.' };
-  }
+  const small = await drawSmall(original);
+  if (!small) return { status: 'failed', reason: 'undrawable' };
 
-  const photo: ReadyPhoto = {
-    status: 'ready',
-    metadata,
-    report: buildReport(metadata),
-    previewUrl: URL.createObjectURL(original),
-    thumbnailUrl: metadata.facts.thumbnail && URL.createObjectURL(toBlob(metadata.facts.thumbnail, 'image/jpeg')),
-  };
+  let clean: ReadyPhoto['clean'];
+  let cleanError: ReadyPhoto['cleanError'];
   try {
     const { bytes: cleaned, ...rest } = await cleanPhoto(bytes, metadata);
     const blob = toBlob(cleaned, fileTypes[rest.format].mime);
-    if (!(await canDraw(blob))) throw new Error('The cleaned copy didn’t open correctly, so it was discarded.');
-    photo.clean = { ...rest, blob };
-  } catch (error) {
-    photo.cleanError = error instanceof Error ? error.message : 'This photo couldn’t be cleaned.';
+    if (await canDraw(blob)) clean = { ...rest, blob };
+    else cleanError = 'broken';
+  } catch {
+    cleanError = metadata.orientation === 1 ? 'other' : 'turn';
   }
-  return photo;
+
+  const { thumbnail } = metadata.facts;
+  return {
+    status: 'ready',
+    metadata,
+    level: rateRisk(metadata.facts, metadata.hasMetadata).level,
+    previewUrl: URL.createObjectURL(original),
+    smallUrl: URL.createObjectURL(small),
+    hiddenUrl: thumbnail && URL.createObjectURL(toBlob(thumbnail, 'image/jpeg')),
+    clean,
+    cleanError,
+  };
 }
 
 export function releasePhoto(photo: Photo) {
   if (photo.status !== 'ready') return;
-  URL.revokeObjectURL(photo.previewUrl);
-  if (photo.thumbnailUrl) URL.revokeObjectURL(photo.thumbnailUrl);
+  for (const url of [photo.previewUrl, photo.smallUrl, photo.hiddenUrl]) if (url) URL.revokeObjectURL(url);
 }
+
+/** The copy to hand out, and only if it passed the re-scan. */
+export const verifiedCopy = (photo: Photo) =>
+  photo.status === 'ready' && photo.clean?.verification.clean ? photo.clean : undefined;
 
 export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);

@@ -1,3 +1,4 @@
+import { en, type Text } from '../text';
 import type { Coordinates, Facts } from './readMetadata';
 import { formatTaken } from './report';
 
@@ -14,7 +15,8 @@ const repeated = (lists: string[][]): number =>
   Math.max(0, ...[...new Set(lists.flat())].map((v) => lists.filter((l) => l.includes(v)).length));
 
 /** What several photos reveal together that one alone does not. */
-export function findPatterns(photos: Facts[]): string[] {
+export function findPatterns(photos: Facts[], text: Text = en): string[] {
+  const say = text.together;
   const patterns: string[] = [];
   const places = photos.flatMap((p) => p.coordinates ?? []);
   if (places.length > 1) {
@@ -29,20 +31,14 @@ export function findPatterns(photos: Facts[]): string[] {
       });
       close = Math.max(close, near);
     });
-    if (close > 1) {
-      patterns.push(`${close} were taken within 100 metres of each other. Repeat visits can reveal a home or workplace.`);
-    }
-    if (furthest >= 1) {
-      patterns.push(`${places.length} show locations, up to ${Math.round(furthest).toLocaleString('en')} km apart. Together they trace where you’ve been.`);
-    }
+    if (close > 1) patterns.push(say.near(close));
+    if (furthest >= 1) patterns.push(say.spread(places.length, text.format.number(Math.round(furthest))));
   }
   const sameSerial = repeated(photos.map((p) => p.serials));
-  if (sameSerial > 1) patterns.push(`${sameSerial} share a serial number, which suggests the same camera or lens took them.`);
+  if (sameSerial > 1) patterns.push(say.serial(sameSerial));
   const samePerson = repeated(photos.map((p) => p.people));
-  if (samePerson > 1) patterns.push(`${samePerson} name the same author or owner.`);
+  if (samePerson > 1) patterns.push(say.person(samePerson));
   const days = [...new Set(photos.flatMap((p) => p.takenAt?.slice(0, 10) ?? []))].sort();
-  if (days.length > 1) {
-    patterns.push(`Their dates run from ${formatTaken(days[0]!)} to ${formatTaken(days.at(-1)!)}.`);
-  }
+  if (days.length > 1) patterns.push(say.dates(formatTaken(days[0]!, text), formatTaken(days.at(-1)!, text)));
   return patterns;
 }

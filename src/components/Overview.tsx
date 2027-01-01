@@ -1,0 +1,89 @@
+import { useMemo } from 'react';
+import { findPatterns } from '../lib/patterns';
+import { buildReport } from '../lib/report';
+import type { LibraryState } from '../library';
+import { verifiedCopy, type Photo } from '../photos';
+import { hrefFor } from '../routes';
+import { useText } from '../useText';
+import { RiskBadge, type Level } from './RiskBadge';
+
+export type Filter = Level | 'all';
+const FILTERS: Filter[] = ['all', 'high', 'medium', 'low', 'none', 'failed'];
+
+const levelOf = (photo: Photo): Level => (photo.status === 'ready' ? photo.level : photo.status);
+
+interface Props {
+  photos: Photo[];
+  progress: LibraryState['progress'];
+  filter: Filter;
+  onFilter: (filter: Filter) => void;
+  onZip: () => void;
+  onClear: () => void;
+}
+
+export function Overview({ photos, progress, filter, onFilter, onZip, onClear }: Props) {
+  const t = useText();
+  const count = (f: Filter) => (f === 'all' ? photos.length : photos.filter((p) => levelOf(p) === f).length);
+  const active = count(filter) ? filter : 'all';
+  const shown = photos.flatMap((photo, i) => (active === 'all' || levelOf(photo) === active ? [{ photo, number: i + 1 }] : []));
+  const choices = FILTERS.filter(count);
+  const copies = photos.filter(verifiedCopy).length;
+  const patterns = useMemo(() => findPatterns(photos.flatMap((p) => (p.status === 'ready' ? [p.metadata.facts] : [])), t), [photos, t]);
+
+  return (
+    <div className="overview" data-together={patterns.length > 0}>
+      <div className="overview-head">
+        <h1 tabIndex={-1} className="headline overview-title">
+          {progress ? t.overview.checking(progress.current, progress.total) : t.overview.title(count('high') + count('medium'), photos.length)}
+        </h1>
+        <div className="flex flex-wrap gap-3">
+          {copies > 1 && (
+            <button type="button" className="btn btn-solid" onClick={onZip}>{t.overview.zip(copies)}</button>
+          )}
+          <button type="button" className="btn btn-line" onClick={onClear}>{t.overview.clear}</button>
+        </div>
+      </div>
+
+      {patterns.length > 0 && (
+        <section className="together">
+          <h2 className="headline">{t.together.title}</h2>
+          <ul>{patterns.map((p) => <li key={p}>{p}</li>)}</ul>
+        </section>
+      )}
+
+      <section className="overview-grid" aria-label={t.overview.grid}>
+        {choices.length > 2 && (
+          <div role="group" aria-label={t.overview.filters} className="filters">
+            {choices.map((f) => (
+              <button key={f} type="button" className="filter" data-risk={f} aria-pressed={f === active} onClick={() => onFilter(f)}>
+                {t.overview.filter[f]} <span className="filter-count">{count(f)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <p role="status" className="sr-only">{active !== 'all' && t.overview.showing(shown.length, photos.length)}</p>
+        <ul className="cards">
+          {shown.map(({ photo, number }) => <Card key={photo.id} photo={photo} number={number} />)}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function Card({ photo, number }: { photo: Photo; number: number }) {
+  const t = useText();
+  const level = levelOf(photo);
+  const finding =
+    photo.status === 'ready' ? buildReport(photo.metadata, t).headline : photo.status === 'failed' ? t.failures[photo.reason] : '';
+  return (
+    <li className="card" data-risk={level} aria-busy={photo.status === 'working'}>
+      <a href={hrefFor({ view: 'photo', id: photo.id })}>
+        <span className="sr-only">{t.overview.item(number)}. </span>
+        <span className="card-photo">{photo.status === 'ready' && <img src={photo.smallUrl} alt="" />}</span>
+        <RiskBadge level={level} />
+        <span className="card-finding">{finding}</span>
+        <span className="card-name">{photo.name}</span>
+      </a>
+    </li>
+  );
+}
