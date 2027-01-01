@@ -187,11 +187,35 @@
   .stage { padding: 1.25rem 1rem 0; color: #fff3d6; --ink: #fff3d6; --focus: #ffcf3a; }
   .stage .paper { overflow: hidden; background: var(--risk); transition: background 0.5s; }
   .stage .paper > span:first-child { inset: -10% -20%; background: radial-gradient(ellipse 42% 46% at 50% 40%, rgb(255 236 180 / 0.95) 0 62%, rgb(255 236 180 / 0.35) 74%, #0000 86%); }
-  .stage .paper > span:last-child { inset: auto 0 0; height: 60%; background: var(--maroon); mask: var(--halftone) 0 100% / 20px 100% repeat-x; }
+  .stage .paper > span:last-child { inset: auto 0 3.25rem; height: 200px; background: var(--maroon); mask: var(--halftone) 0 100% / 20px 200px repeat-x; }
   .stage .print img { background: #fff0cd; border: 0.4rem solid #fff0cd; box-shadow: 0 0 0 3px var(--maroon); }
   .stage .tray { margin-top: -1.1rem; }
   .stage-controls { margin: 0.5rem -1rem 0; padding: 0.6rem 1rem; background: var(--maroon); }
   .verdict { padding-top: 1.1rem; }
+
+  /* A poster pasted over the photo, ripped down the middle. */
+  .rip { position: absolute; inset: 0; z-index: 4; overflow: clip; pointer-events: none; }
+  .rip > div {
+    position: absolute; inset: -4%; display: grid; place-items: center; padding: 8%;
+    background: conic-gradient(from 3deg at 50% 50%, #fbcb5b 0 14deg, #f5b02e 0 31deg, #fbcb5b 0 47deg, #f5b02e 0 66deg, #fbcb5b 0 79deg, #f5b02e 0 98deg, #fbcb5b 0 116deg, #f5b02e 0 133deg, #fbcb5b 0 151deg, #f5b02e 0 169deg, #fbcb5b 0 186deg, #f5b02e 0 205deg, #fbcb5b 0 221deg, #f5b02e 0 240deg, #fbcb5b 0 258deg, #f5b02e 0 274deg, #fbcb5b 0 291deg, #f5b02e 0 310deg, #fbcb5b 0 327deg, #f5b02e 0 345deg, #fbcb5b 0);
+    --title-top: #ff7a33; --title-middle: #e2381b; --title-bottom: #a8140f; --title-edge: #fff3d6; --title-depth: #0b4b50;
+  }
+  .rip > div:first-child { clip-path: polygon(0 0, 55% 0, 49% 9%, 56% 19%, 47% 31%, 53% 42%, 44% 54%, 51% 65%, 43% 77%, 48% 88%, 42% 100%, 0 100%); transform-origin: 0 100%; animation: rip-left 0.62s 0.1s both; }
+  .rip > div:last-child { clip-path: polygon(100% 0, 55% 0, 49% 9%, 56% 19%, 47% 31%, 53% 42%, 44% 54%, 51% 65%, 43% 77%, 48% 88%, 42% 100%, 100% 100%); transform-origin: 100% 100%; animation: rip-right 0.62s 0.1s both; }
+  [data-reveal='true'] {
+    --first: 0.5s;
+    --each: 0.1s;
+    .stage .print { animation: push-in 0.6s 0.12s backwards; }
+    .sticker { animation: dispense 0.24s var(--turn) backwards; }
+    .verdict .risk { animation: paint 0.2s var(--last) backwards; }
+    .verdict-title { animation: paint 0.34s calc(var(--last) + 0.05s) backwards; }
+    .verdict-reasons { animation: appear 0.2s calc(var(--last) + 0.18s) backwards; }
+  }
+
+  /* A painted rosette. */
+  .safe { --at: calc(0.65s + var(--count) * 0.11s); width: 9rem; animation: slap 0.28s var(--at) backwards; rotate: -8deg; }
+  .safe path { fill: #c62a17; stroke: #ffcf3a; stroke-width: 7; stroke-linejoin: round; }
+  .safe p { color: #fff3d6; font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; line-height: 0.82; text-shadow: 0.05em 0.05em 0 #3b0a14; }
   .verdict-title { color: var(--loud); font-size: clamp(2.6rem, 11vw, 4rem); line-height: 0.95; }
   .findings h2 { color: var(--loud); font-size: 2.3rem; }
   .findings dt { font-size: 1.75rem; }
@@ -222,3 +246,17 @@
   99% { visibility: visible; transform: translate(40px, 165px) rotate(41deg); opacity: 0; }
   100% { visibility: hidden; transform: translate(40px, 165px) rotate(41deg); opacity: 0; }
 }
+@keyframes rip-left {
+  22% { transform: rotate(-3deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  100% { transform: translateX(-70%) rotate(-34deg); }
+}
+@keyframes rip-right {
+  22% { transform: rotate(3deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  100% { transform: translateX(70%) rotate(34deg); }
+}
+@keyframes push-in { 0% { transform: scale(0.82); } }
+@keyframes dispense {
+  0% { opacity: 0; translate: 0 -1.6rem; }
+  70% { opacity: 1; translate: 0 0.2rem; }
+}
+@keyframes paint { 0% { clip-path: inset(-10% 100% -10% 0); } 100% { clip-path: inset(-10% -5% -10% 0); } }

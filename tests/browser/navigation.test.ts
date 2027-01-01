@@ -187,6 +187,7 @@ describe.each([['laptop', LAPTOP], ['phone', PHONE]])('on a %s', (name, options)
     await app.add(['a.jpg', photo({ ...fx.fullExif, thumbnail: fx.plainJpeg() })], ['b.jpg', photo()]);
     await app.checked();
     await app.page.getByRole('link', { name: /^Photo 1\./ }).click();
+    await app.revealed();
     expect(await onScreen(app.page.getByRole('heading', { level: 1 }))).toBe(true);
     expect(await onScreen(app.button('Download clean copy'))).toBe(true);
     for (const step of ['Previous', 'Next']) expect(await onScreen(app.button(step)), step).toBe(true);
@@ -197,6 +198,7 @@ describe.each([['laptop', LAPTOP], ['phone', PHONE]])('on a %s', (name, options)
       await app.add(...THREE);
       await app.checked();
       await app.page.getByRole('link', { name: /^Photo 1\./ }).click();
+      await app.revealed();
       const client = await app.page.context().newCDPSession(app.page);
       const drag = async (from: [number, number], to: [number, number]) => {
         const at = ([x, y]: [number, number]) => [{ x, y }];

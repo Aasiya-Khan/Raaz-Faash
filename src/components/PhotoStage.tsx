@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { stickers } from '../lib/report';
 import { PaperClip } from '../art/Office';
+import { PosterTitle } from '../art/Title';
 import { verifiedCopy, type Photo, type ReadyPhoto } from '../photos';
 import { useTheme } from '../settings';
 import { useText } from '../useText';
 import { Paper } from './Paper';
+import { SafeStamp } from './SafeStamp';
 import { Sticker } from './Sticker';
 
 interface Props {
@@ -13,10 +15,12 @@ interface Props {
   onShowClean: (clean: boolean) => void;
   hideStickers: boolean;
   onHideStickers: (hide: boolean) => void;
+  /** The photo is making its entrance. */
+  revealing: boolean;
 }
 
 /** The photo with its secrets stuck along the bottom edge, where they can't cover what matters. */
-export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHideStickers }: Props) {
+export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHideStickers, revealing }: Props) {
   const t = useText();
   const theme = useTheme();
   const [cleanUrl, setCleanUrl] = useState<string>();
@@ -51,6 +55,7 @@ export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHide
             {labels.map((s, i) => <Sticker key={s.text} {...s} off={showClean} order={i} />)}
           </ul>
         )}
+        {showClean && verified && <SafeStamp />}
       </div>
       {(canCompare || labels.length > 0) && (
         <div className="stage-controls">
@@ -65,9 +70,15 @@ export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHide
           )}
           {labels.length > 0 && !showClean && (
             <button type="button" className="text-button" aria-pressed={hideStickers} onClick={() => onHideStickers(!hideStickers)}>
-              {t.detail.hideStickers}
+              {t.detail.hideStickers[theme]}
             </button>
           )}
+        </div>
+      )}
+      {revealing && theme === 'filmi' && (
+        <div className="rip" aria-hidden="true">
+          <div><PosterTitle /></div>
+          <div><PosterTitle /></div>
         </div>
       )}
     </div>

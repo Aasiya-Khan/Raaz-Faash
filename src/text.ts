@@ -112,7 +112,7 @@ export const en = {
     versions: 'Which version to show',
     original: 'Original',
     clean: 'Clean copy',
-    hideStickers: 'Hide stickers',
+    hideStickers: { sticker: 'Hide stickers', filmi: 'Hide tickets', casefile: 'Hide labels' } satisfies Record<Theme, string>,
     quiet: 'This copy keeps quiet.',
     quietBody: 'The hidden details are gone from this copy.',
     notAnonymous:
@@ -134,6 +134,8 @@ export const en = {
   clean: {
     download: 'Download clean copy',
     verified: 'Verified clean',
+    /** Stamped on a copy that passed the re-scan. One word to a line. */
+    stamp: ['Raaz', 'safe'],
     copied: 'We re-scanned the copy and found no hidden details. The picture itself was not re-compressed.',
     redrawn:
       'We re-scanned the copy and found no hidden details. This photo was stored sideways or flipped, so it was redrawn upright at high quality. Colours may differ very slightly.',

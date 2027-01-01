@@ -154,6 +154,19 @@
   .stage .print img { background: #fff; border: 0.5rem solid #fff; border-radius: 0.5rem; box-shadow: 0 3px 0 rgb(31 22 128 / 0.25); }
   .stage .tray { margin-top: -1.35rem; }
   @media (max-width: 47.99rem) { .stage .sticker { font-size: 0.9375rem; } }
+  .safe { --at: calc(0.5s + var(--count) * 0.09s); width: 9rem; font-size: 1.1em; filter: drop-shadow(0 3px 1px rgb(31 22 128 / 0.35)); animation: slap 0.28s var(--at) backwards; rotate: -9deg; }
+  .safe path { fill: var(--lemon); stroke: #fff; stroke-width: 6; stroke-linejoin: round; }
+  .safe p { color: #1f1680; font-family: var(--font-display); font-weight: 850; line-height: 0.86; }
+  .safe span:first-child { font-size: 1.7em; font-stretch: 76%; }
+  .safe span:last-child { font-size: 1.7em; font-stretch: 112%; }
+
+  [data-reveal='true'] {
+    .stage .print { animation: land 0.36s backwards; }
+    .sticker { animation: slap 0.2s var(--turn) backwards; }
+    .verdict .risk { animation: slap 0.22s var(--last) backwards; }
+    .verdict-title { transform-origin: 0 60%; animation: slam 0.3s calc(var(--last) + 0.06s) backwards; }
+    .verdict-reasons { animation: appear 0.2s calc(var(--last) + 0.16s) backwards; }
+  }
   .verdict-title { font-size: clamp(2rem, 8.5vw, 3rem); }
   .findings h2 { font-size: 1.6rem; }
   .findings dt { font-size: 1.25rem; }
@@ -171,3 +184,20 @@
     .stage .paper > span:last-child::after { inset: 0 6px 0 0; mask-position: 0 0, 100% -300px; }
   }
 }
+
+@keyframes land {
+  0% { opacity: 0; transform: translateY(-4rem) rotate(-9deg) scale(1.25); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  62% { opacity: 1; transform: rotate(1.5deg) scale(0.985); }
+  100% { transform: none; }
+}
+@keyframes slap {
+  0% { opacity: 0; scale: 1.9; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  65% { opacity: 1; scale: 0.93; }
+  100% { scale: 1; }
+}
+@keyframes slam {
+  0% { opacity: 0; transform: scale(1.5, 0.6); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  60% { opacity: 1; transform: scale(0.98, 1.05); }
+  100% { transform: none; }
+}
+@keyframes appear { 0% { opacity: 0; } }

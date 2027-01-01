@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LAPTOP, onScreen, openApp, PHONE, THREE } from './harness';
+import * as fx from '../fixtures';
+import { LAPTOP, onScreen, openApp, PHONE, photo, sticksOut, THREE } from './harness';
 
 const LOOKS = { sticker: 'Sticker', filmi: 'Filmi', casefile: 'Case file' } as const;
 const FONTS = { sticker: /anybody|instrument/, filmi: /ranga|khand|hind/, casefile: /stardos|special-elite|courier/ };
@@ -150,16 +151,25 @@ for (const theme of Object.keys(LOOKS)) {
           const box = (await app.page.locator(selector).first().boundingBox())!;
           return box.y >= 0 && box.y + box.height <= height;
         };
-        const sideways = () => app.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         await app.page.evaluate(() => document.fonts.ready);
         expect(await fits('.drop')).toBe(true);
-        expect(await sideways()).toBe(0);
+        expect(await sticksOut(app.page)).toEqual([]);
         await app.button('Try a sample photo').click();
         await app.page.getByText('Verified clean').waitFor();
         await app.page.evaluate(() => document.fonts.ready);
+        await app.revealed();
         expect(await onScreen(app.page.getByRole('heading', { level: 1 }))).toBe(true);
         expect(await onScreen(app.button('Download clean copy').filter({ visible: true }))).toBe(true);
-        expect(await sideways()).toBe(0);
+        expect(await sticksOut(app.page)).toEqual([]);
+      });
+      it('copes with very long names', async () => {
+        const long = `${'a-very-long-name-without-any-spaces-'.repeat(5)}.jpg`;
+        await app.add([long, photo(fx.fullExif)], [long, photo({ ifd0: { 0x013b: 'W'.repeat(90) } })], [`x ${long}.txt`, new Uint8Array(40)]);
+        await app.checked();
+        expect(await sticksOut(app.page)).toEqual([]);
+        await app.page.getByRole('link', { name: /^Photo 2\./ }).click();
+        await app.revealed();
+        expect(await sticksOut(app.page)).toEqual([]);
       });
     });
   }

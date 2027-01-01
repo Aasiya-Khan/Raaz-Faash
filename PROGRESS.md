@@ -20,8 +20,8 @@ Re-read before every stage.
 
 - [x] 1. Navigation
 - [x] 2. Drag and drop
-- [x] 3. Three designs (the reveals come with Stage 4)
-- [ ] 4. The reveal
+- [x] 3. Three designs
+- [x] 4. The reveal
 - [ ] 5. Standout features
 - [ ] 6. Polish and GitHub
 
@@ -55,8 +55,17 @@ Re-read before every stage.
 - On small screens "Together" shows its most important line, with the rest behind a button.
 - The skipped-files message now gives each reason with its own files.
 
+**The reveal**
+
+- It lasts at most 1.4 seconds and is only styling. Every word is on the page, and readable by a screen reader, from the first moment. With reduced motion it never starts.
+- Any key, tap or scroll ends it. "Once per photo" is remembered in memory, not in storage.
+- Each look has its own: stickers slap on, a poster rips in two, or black bars lift off typed labels.
+- The "Raaz safe" stamp needs a copy that passed the re-scan. The example on Home doesn't get one, because nothing was verified there.
+- "Hide stickers" is called "Hide tickets" in Filmi and "Hide labels" in Case file, to match what people see.
+
 **Bugs found and fixed on the way**
 
+- A long file name stretched the overview past the edge of a phone screen, and a long author name was cut off in the report. Both now wrap, and a test looks for anything sticking out of the screen, even if it is clipped.
 - Tabbing to the sticky header scrolled the page up. Chrome counted the header as out of view because of the page's scroll padding.
 
 **Code**
@@ -68,6 +77,7 @@ Re-read before every stage.
 **Tests changed because the interface changed**
 
 - `app.test.ts`, mixed files: the "doesn't make the photo anonymous" text is now checked on that photo's own view.
+- Tests written in Stage 1 that measure positions on a photo's view now wait for the reveal to end first.
 
 ## Problems
 
@@ -75,4 +85,4 @@ Re-read before every stage.
 
 ## Next
 
-Stage 4.
+Stage 5.

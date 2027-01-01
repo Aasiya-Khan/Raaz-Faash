@@ -32,6 +32,8 @@ export function openApp(options: BrowserContextOptions = LAPTOP, saved?: object)
       app.page.setInputFiles('input[type=file]', files.map(([name, b]) => ({ name, mimeType: '', buffer: Buffer.from(b) }))),
     /** Waits until every photo has been checked. */
     checked: () => app.page.waitForFunction(() => !document.querySelector('[aria-busy="true"]')),
+    /** Waits until an opened photo has finished its entrance, so that things can be measured. */
+    revealed: () => app.page.locator('[data-reveal="false"]').waitFor(),
     button: (name: string | RegExp) => app.page.getByRole('button', { name, exact: typeof name === 'string' }),
     hash: () => app.page.evaluate(() => location.hash),
     focused: () => app.page.evaluate(() => document.activeElement?.textContent ?? ''),
@@ -75,3 +77,13 @@ export const onScreen = (element: Locator) =>
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && el.contains(top);
   });
+
+/** Names anything that sticks out of the side of the screen. The page clips what sticks out, so its scroll width can't tell. */
+export const sticksOut = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('.bar *, .messages *, main *, .footer, .thumb-bar *')].flatMap((el) => {
+      if (el.closest('[aria-hidden="true"], .strip, .raw-scroll, dialog:not([open]), .sr-only, .example-scene')) return [];
+      const { left, right, width } = el.getBoundingClientRect();
+      return width && (left < -1 || right > innerWidth + 1) ? [`${el.tagName.toLowerCase()}.${el.className}: ${Math.round(left)} to ${Math.round(right)}`] : [];
+    }),
+  );

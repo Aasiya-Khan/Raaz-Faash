@@ -108,8 +108,30 @@ button.sticker:disabled { cursor: default; }
 /* A bigger target than the sticker itself, for thumbs. */
 button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem; }
 
+/* The entrance: the photo lands, its secrets follow one by one, and the verdict comes last.
+   The looks set the animations. Everything here is over within REVEAL_MS in useReveal.ts. */
+[data-reveal='true'] {
+  --first: 0.36s;
+  --each: 0.12s;
+  --last: calc(var(--first) + var(--count) * var(--each));
+}
+.sticker:nth-child(1) { --nth: 0; }
+.sticker:nth-child(2) { --nth: 1; }
+.sticker:nth-child(3) { --nth: 2; }
+.sticker:nth-child(4) { --nth: 3; }
+.sticker:nth-child(5) { --nth: 4; }
+[data-reveal='true'] .sticker { --turn: calc(var(--first) + var(--nth) * var(--each)); }
+
+.stage-scene { position: relative; }
+.safe { position: absolute; left: 50%; bottom: 0; z-index: 3; display: grid; place-items: center; width: 8rem; translate: -50%; pointer-events: none; text-align: center; }
+.safe > * { grid-area: 1 / 1; }
+.safe svg { display: block; width: 100%; height: auto; }
+.safe span { display: block; }
+/* With nothing stuck on the photo there is no gap to land in, so it takes a corner. */
+.stage-scene:not(:has(.tray)) .safe { left: auto; right: -0.5rem; bottom: -0.75rem; width: 6.5rem; font-size: 0.8em; translate: none; }
+
 /* Overview */
-.overview { display: grid; gap: 1.25rem; padding-block: 0.75rem 3rem; }
+.overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-block: 0.75rem 3rem; }
 .overview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 .filter { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding-inline: 1rem; cursor: pointer; font-weight: 650; }
@@ -131,7 +153,7 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 }
 
 /* One photo */
-.detail { display: grid; gap: 0.75rem; padding-block: 0.5rem 2rem; touch-action: pan-y pinch-zoom; }
+.detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding-block: 0.5rem 2rem; touch-action: pan-y pinch-zoom; }
 .pager { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 .pager-steps { display: flex; align-items: center; gap: 0.75rem; flex: none; }
 .pager-position { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -158,7 +180,7 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .plain-report { padding: 1.5rem; }
 
 .findings { padding: 1.25rem; }
-.findings-grid { display: grid; gap: 1.5rem 2.5rem; margin-top: 1.25rem; }
+.findings-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.5rem; margin-top: 1.25rem; overflow-wrap: anywhere; }
 .findings-grid dd { display: grid; justify-items: start; gap: 0.25rem; margin-top: 0.35rem; }
 .hidden-thumb { max-height: 7rem; margin-top: 0.5rem; }
 .raw { margin-top: 1.25rem; }
@@ -187,7 +209,7 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
   .stage .print img { max-height: min(50dvh, 30rem); }
   .verdict { padding: 1.75rem 2rem; }
   .findings { padding: 2rem; }
-  .findings-grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .findings-grid { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 }
 
 /* Dialogs */
@@ -206,3 +228,8 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 
 .footer { padding-block: 2rem; color: var(--soft); font-size: 0.875rem; }
 .footer { max-width: 76rem; }
+
+/* Nothing moves for people who asked for that. The end state is the same. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}

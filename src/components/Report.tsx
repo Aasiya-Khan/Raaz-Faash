@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { cleanName } from '../lib/clean';
-import { buildReport } from '../lib/report';
+import { buildReport, stickers } from '../lib/report';
 import { download, verifiedCopy, type Photo, type ReadyPhoto } from '../photos';
 import { focusHeading } from '../routes';
+import { useReveal } from '../useReveal';
 import { useText } from '../useText';
 import { CleanPanel } from './CleanPanel';
 import { MapWarning } from './MapWarning';
@@ -61,6 +62,7 @@ const FileRow = ({ name, onRemove }: { name: string; onRemove: () => void }) => 
 function ReadyReport({ photo, index, onRemove, hideStickers, onHideStickers, ...bar }: Props & { photo: Photo & ReadyPhoto }) {
   const t = useText();
   const [showClean, setShowClean] = useState(false);
+  const revealing = useReveal(photo.id);
   const { metadata, level } = photo;
   const report = buildReport(metadata, t);
   const filled = report.sections.filter((s) => s.findings.length);
@@ -73,13 +75,19 @@ function ReadyReport({ photo, index, onRemove, hideStickers, onHideStickers, ...
 
   return (
     <>
-      <article className="sheet report" data-risk={showClean ? 'none' : level}>
+      <article
+        className="sheet report"
+        data-risk={showClean ? 'none' : level}
+        data-reveal={revealing}
+        style={{ '--count': stickers(metadata.facts, t).length } as CSSProperties}
+      >
         <PhotoStage
           photo={photo}
           showClean={showClean}
           onShowClean={setShowClean}
           hideStickers={hideStickers}
           onHideStickers={onHideStickers}
+          revealing={revealing}
         />
         <div className="verdict">
           <div aria-live="polite">
@@ -105,7 +113,7 @@ function ReadyReport({ photo, index, onRemove, hideStickers, onHideStickers, ...
             {filled.map(({ kind, findings }) => (
               <Group key={kind} title={t.kinds[kind]}>
                 {findings.map((f) => (
-                  <p key={f.label} className="break-words">
+                  <p key={f.label}>
                     <span className="text-soft">{f.label}: </span>
                     <span className="font-semibold">{f.value}</span>
                   </p>
