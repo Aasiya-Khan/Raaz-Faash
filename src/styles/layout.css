@@ -18,7 +18,7 @@
 :is(.bar, .messages) :is(a, button) { scroll-margin-top: calc(-1rem - var(--bar-height)); }
 .thumb-bar :is(a, button) { scroll-margin-bottom: calc(-1rem - var(--thumb-bar-height)); }
 
-body { background: var(--field); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; }
+body { background: var(--field); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; text-wrap: pretty; }
 
 :focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 [tabindex='-1']:focus-visible { outline: none; } /* focused by script, not operable */
@@ -37,7 +37,7 @@ main { flex: 1; }
 .bar { position: sticky; top: 0; z-index: 30; }
 .bar-inner { display: flex; align-items: center; justify-content: space-between; height: var(--bar-height); }
 .bar-nav { display: flex; align-items: center; gap: 0.25rem; }
-.logo { display: flex; align-items: center; min-height: 2.75rem; }
+.logo { display: flex; align-items: center; min-height: 2.75rem; white-space: nowrap; }
 .bar-item { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; cursor: pointer; font-weight: 650; }
 @media (max-width: 47.99rem) {
   .bar-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -85,7 +85,8 @@ main { flex: 1; }
 .drop { display: grid; gap: 1rem; padding: 1.25rem 1.5rem; cursor: pointer; }
 .drop-words { display: grid; gap: 0.5rem; max-width: 34rem; }
 .drop-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-@media (min-width: 64rem) {
+/* Side by side on wide screens, and on phones held sideways. */
+@media (min-width: 64rem), (min-width: 40rem) and (max-height: 30rem) {
   .home { grid-template: 'words example' auto 'drop example' auto 'privacy looks' auto / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; }
   .home-words { grid-area: words; }
   .drop { grid-area: drop; }
@@ -157,6 +158,7 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .card a { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; height: 100%; padding: 0.625rem; }
 .card-photo { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
 .card-photo img { width: 100%; height: 100%; object-fit: cover; }
+.card .risk { white-space: nowrap; }
 .card-finding { font-weight: 650; line-height: 1.3; }
 .card-name { max-width: 100%; margin-top: auto; overflow: hidden; color: var(--soft); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 64rem) {
@@ -184,8 +186,10 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .strip-item img { width: 100%; height: 100%; object-fit: cover; }
 
 .stage { display: flex; flex-direction: column; justify-content: center; gap: 0.75rem; min-width: 0; padding: 0.875rem; }
+.stage { --photo-height: min(32dvh, 20rem); }
 .stage .print { display: flex; justify-content: center; }
-.stage .print img { width: auto; max-height: min(32dvh, 20rem); object-fit: contain; }
+.stage .print img { width: auto; max-height: var(--photo-height); object-fit: contain; }
+.report[aria-busy='true'] .stage-scene { min-height: var(--photo-height); } /* room for the photo, so that little moves when it lands */
 .stage-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1.25rem; }
 .verdict { min-width: 0; padding: 1rem 1.25rem 1.25rem; }
 .verdict-title { margin-top: 0.5rem; }
@@ -195,7 +199,11 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .verified { font-weight: 650; }
 .file-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.75rem; }
 .file-name { min-width: 0; color: var(--soft); font-size: 0.875rem; overflow-wrap: anywhere; }
-.plain-report { padding: 1.5rem; }
+
+/* A file that couldn't be checked */
+.torn-photo { display: block; overflow: visible; }
+:is(.card-photo, .strip-item) .torn-photo { width: 100%; height: 100%; padding: 8%; }
+.stage .torn-photo { width: 100%; max-width: 24rem; height: auto; max-height: var(--photo-height); margin: 0.5rem auto; }
 
 /* What it adds up to, next to the list it came from */
 .more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
@@ -208,9 +216,12 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .findings { padding: 1.25rem; }
 .findings-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2.5rem; margin-top: 1.25rem; overflow-wrap: anywhere; }
 .findings-grid dd { display: grid; justify-items: start; gap: 0.25rem; margin-top: 0.35rem; }
+.finding-value { display: inline-block; max-width: 100%; font-weight: 600; } /* moves to the next line in one piece */
 .hidden-thumb { max-height: 7rem; margin-top: 0.5rem; }
 .raw { margin-top: 1.25rem; }
-.raw summary { display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; font-weight: 650; }
+.raw summary { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; margin-left: -0.4rem; cursor: pointer; font-weight: 650; }
+.raw summary .icon { transition: rotate 0.15s; }
+.raw[open] summary .icon { rotate: 90deg; }
 .raw-scroll { max-height: 24rem; margin-top: 0.5rem; overflow: auto; }
 .raw table { width: 100%; font-size: 0.875rem; text-align: left; }
 .raw th { position: sticky; top: 0; background: var(--sheet); }
@@ -219,23 +230,36 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .raw td:first-child { color: var(--soft); white-space: nowrap; }
 
 .thumb-bar { position: fixed; inset: auto 0 0; z-index: 25; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem var(--gutter) max(0.5rem, env(safe-area-inset-bottom)); }
-.thumb-bar .btn { flex: 1; }
+.thumb-bar .btn { flex: 1; padding-inline: 0.5rem; }
 .thumb-bar .step { justify-content: center; min-width: 3rem; min-height: 3rem; }
 
+@media (max-width: 47.99rem) {
+  .stage-controls { column-gap: 0.75rem; }
+  .stage-controls .switch button { padding-inline: 0.85rem; }
+}
 @media (max-width: 63.99rem) {
   :root:has(.thumb-bar) { --thumb-bar-height: 4rem; }
   .app { padding-bottom: var(--thumb-bar-height); }
   .pager .step { display: none; }
 }
+@media (min-width: 64rem), (min-width: 40rem) and (max-height: 30rem) {
+  .report { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .stage { padding: 1.25rem; }
+  .stage { --photo-height: min(50dvh, 30rem); }
+}
+@media (max-height: 30rem) { .stage { justify-content: flex-start; } } /* the photo first, not the space around it */
 @media (min-width: 64rem) {
   .thumb-bar { display: none; }
   .verdict-download { display: inline-flex; }
-  .report { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
-  .stage { padding: 1.25rem; }
-  .stage .print img { max-height: min(50dvh, 30rem); }
   .verdict { padding: 1.75rem 2rem; }
   .more:not(:has(> :only-child)) { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
   .story { padding: 2rem; }
+  /* A clean copy tells no story. It shrinks to a strip, and the list gets the whole width. */
+  .more:has(> .story[data-quiet='true']) { grid-template-columns: minmax(0, 1fr); }
+  .story[data-quiet='true'] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 2rem; }
+  .story[data-quiet='true'] .story-sum { margin-top: 0.6rem; }
+  .story[data-quiet='true'] .btn { grid-area: 1 / 2 / span 2; margin-top: 0; }
+  .more:has(> .story[data-quiet='true']) .findings-grid { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
   .findings { padding: 2rem; }
   .findings-grid { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 }
@@ -247,6 +271,7 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .settings { padding: 0; }
 .settings-inner { padding: 1.75rem; }
 .settings .btn { margin-top: 1.5rem; }
+.settings .switch label { flex: 1; }
 .picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
 .picker-option { position: relative; display: grid; gap: 0.4rem; cursor: pointer; text-align: center; font-weight: 650; }
 .picker-option input { position: absolute; opacity: 0; }
@@ -272,5 +297,6 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 
 /* Nothing moves for people who asked for that. The end state is the same. */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  /* Off, not just very short: the lettering is measured as soon as it is set, and even the shortest transition hasn't started by then. */
+  *, ::before, ::after { animation: none !important; transition: none !important; }
 }

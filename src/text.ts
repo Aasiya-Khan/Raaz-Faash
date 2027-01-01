@@ -121,6 +121,7 @@ export const en = {
     stripItem: (n: number, risk: string) => `Photo ${n}, ${risk}`,
     checking: 'Checking your photo…',
     failed: 'We couldn’t check this file',
+    stillHidden: 'There is no clean copy, so anything hidden in this file is still there.',
     originalAlt: (name: string) => `Your photo, ${name}`,
     cleanAlt: (name: string) => `Clean copy of ${name}`,
     versions: 'Which version to show',
@@ -192,7 +193,7 @@ export const en = {
     verified: 'Verified clean',
     /** Stamped on a copy that passed the re-scan. One word to a line. */
     stamp: ['Raaz', 'safe'],
-    copied: 'We re-scanned the copy and found no hidden details. The picture itself was not re-compressed.',
+    copied: 'We re-scanned the copy and found no hidden details. The picture itself was not recompressed.',
     redrawn:
       'We re-scanned the copy and found no hidden details. This photo was stored sideways or flipped, so it was redrawn upright at high quality. Colours may differ very slightly.',
     sideways: 'This animated picture may now appear sideways.',
@@ -315,6 +316,12 @@ export const en = {
     undrawable: 'This photo is damaged, and your browser can’t display it.',
     unopenable: 'This file couldn’t be opened. It may be too large, or may have been moved.',
     unexpected: 'Something went wrong while checking this photo.',
+  },
+  nextSteps: {
+    damaged: 'Open it in your photo app, export it as a new JPEG, and add that one.',
+    undrawable: 'Open it in another app, export it as a new JPEG, and add that one.',
+    unopenable: 'If it moved, add it again from its new place. If it’s very large, export a smaller copy first.',
+    unexpected: 'Remove it and add it again. If that doesn’t help, export it as a new JPEG and add that one.',
   },
 
   format: {
@@ -446,6 +453,7 @@ export const hinglish: Text = {
     stripItem: (n, risk) => `Photo ${n}: ${risk}`,
     checking: 'Tumhari photo check ho rahi hai…',
     failed: 'Ye file check nahi ho payi',
+    stillHidden: 'Iski clean copy nahi bani, isliye is file mein jo kuch chhupa hai, wo ab bhi wahin hai.',
     originalAlt: (name) => `Tumhari photo, ${name}`,
     cleanAlt: (name) => `${name} ki clean copy`,
     versions: 'Kaunsi copy dekhni hai',
@@ -634,6 +642,12 @@ export const hinglish: Text = {
     undrawable: 'Ye photo damaged hai, aur tumhara browser ise dikha nahi sakta.',
     unopenable: 'Ye file nahi khuli. Shayad bahut badi hai, ya kahin aur move ho gayi hai.',
     unexpected: 'Is photo ko check karte waqt kuch gadbad ho gayi.',
+  },
+  nextSteps: {
+    damaged: 'Ise apne photo app mein kholo, naya JPEG export karo, aur wo wala add karo.',
+    undrawable: 'Ise kisi aur app mein kholo, naya JPEG export karo, aur wo wala add karo.',
+    unopenable: 'Agar move ho gayi hai, to nayi jagah se phir add karo. Agar bahut badi hai, to pehle chhoti copy export karo.',
+    unexpected: 'Ise hatao aur phir se add karo. Phir bhi na ho, to naya JPEG export karke wo add karo.',
   },
 
   format: {

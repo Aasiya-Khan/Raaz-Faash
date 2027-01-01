@@ -82,6 +82,18 @@ describe('with reduced motion', () => {
     await app.page.locator('.example .sticker').first().click();
     expect(await app.page.locator('.example .peeled').count()).toBe(1);
   });
+  it('still fits the lettering to its column, on arrival and on the way back', async () => {
+    // Letters are measured right after they are stretched, so even a very short transition gives a wrong answer.
+    const fits = () =>
+      app.page.locator('h1.shout').evaluate((h1) => [...h1.children].every((line) => Math.abs(line.getBoundingClientRect().width - h1.clientWidth) < 6));
+    await app.page.evaluate(() => document.fonts.ready);
+    await expect.poll(fits).toBe(true);
+    await app.button('Try a sample photo').click();
+    await app.page.getByText('Verified clean').waitFor();
+    await app.page.getByRole('link', { name: /home/ }).click();
+    await app.page.locator('h1.shout').waitFor();
+    expect(await fits()).toBe(true);
+  });
 });
 
 describe('a photo with nothing to hide', () => {

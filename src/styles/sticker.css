@@ -97,7 +97,7 @@
   .drop .paper { inset: 0 -100vw; rotate: -1.2deg; }
   .drop .paper > span:first-child { --paper: var(--pink); inset: -0.9rem 0 auto; height: 60%; rotate: 0.9deg; }
   .drop .paper > span:last-child { --paper: var(--lemon); }
-  .drop:hover .paper > span:last-child { --paper: #63f0b0; }
+  @media (hover: hover) { .drop:hover .paper > span:last-child { --paper: #63f0b0; } }
   .drop-title { font-size: clamp(1.75rem, 5vw, 2.75rem); font-stretch: 78%; }
 
   .example { position: relative; z-index: 1; }
@@ -106,7 +106,7 @@
   .example .print { rotate: 2.2deg; }
   .example .tray { gap: 0.5rem; margin-top: -3.75rem; }
   .example .sticker { font-size: clamp(1rem, 2.6vw, 1.35rem); }
-  .example figcaption { width: fit-content; margin: 1rem auto 0; padding: 0.4rem 0.9rem; border-radius: 0.375rem; background: var(--sheet); font-size: 0.9375rem; text-wrap: balance; }
+  .example figcaption { width: fit-content; margin: 1rem auto 0; padding: 0.4rem 0.9rem; border-radius: 0.375rem; background: var(--sheet); font-size: 0.9375rem; text-align: center; text-wrap: balance; }
 
   /* Die-cut: a white edge, and one corner that is asking to be lifted. */
   .sticker { filter: drop-shadow(0 2px 1px rgb(31 22 128 / 0.35)); color: #1f1680; font-weight: 650; }
@@ -136,6 +136,11 @@
   .card a:hover .card-finding { text-decoration: underline; text-underline-offset: 3px; }
   .card-photo { border-radius: 0.25rem; background: var(--risk); }
   .card .risk { margin-top: -1.6rem; margin-left: 0.25rem; }
+  .torn-photo { filter: drop-shadow(0 2px 0 rgb(31 22 128 / 0.3)); }
+  .torn-print { fill: #fff; }
+  .torn-sky { fill: #86d8ff; }
+  .torn-sun { fill: var(--lemon); }
+  .torn-hill { fill: #1f1680; }
 
   .share-row { margin-top: 2.25rem; padding: 2rem 0 2.1rem; color: var(--bright-ink); --ink: #1f1680; --sheet: #fff; }
   .share-row .paper { inset: 0 -100vw; rotate: 0.5deg; }
@@ -173,7 +178,7 @@
     .verdict-title { transform-origin: 0 60%; animation: slam 0.3s calc(var(--last) + 0.06s) backwards; }
     .verdict-reasons { animation: appear 0.2s calc(var(--last) + 0.16s) backwards; }
   }
-  .verdict-title { font-size: clamp(2rem, 8.5vw, 3rem); }
+  .verdict-title { font-size: clamp(2rem, min(8.5vw, 10dvh), 3rem); }
   /* What a stranger sees: a dark piece of paper, with the details stuck on it. */
   .story { padding-block: 2.1rem 2.3rem; color: #f6f3ff; --focus: #f5ff5e; }
   .story .paper > span:first-child { --paper: var(--pink); inset: 0.35rem -0.35rem -0.2rem 0.6rem; rotate: 0.7deg; }
@@ -181,6 +186,7 @@
   .story h2 { font-size: 1.7rem; }
   .story mark { display: inline-block; max-width: 100%; padding-inline: 0.55rem; border: 2px solid #fff; border-radius: 0.35rem 0.35rem 0.8rem 0.35rem; background: var(--kind); color: #1f1680; font-weight: 650; rotate: -1deg; }
   .story li:nth-child(even) mark { rotate: 1deg; }
+  .story-stop { color: transparent; } /* a full stop beside a sticker looks like a speck of dirt */
   .story-sum { color: var(--lemon); font-size: 1.45rem; }
   .story .btn { background: var(--lemon); color: #1f1680; box-shadow: none; }
 
@@ -201,12 +207,16 @@
   .panel-title { font-size: 1.6rem; }
   dialog::backdrop { background: rgb(64 52 156 / 0.55); }
 
-  @media (min-width: 64rem) {
+  @media (max-width: 22.49rem) { .logo { padding-inline: 0.5rem; font-size: 1rem; } }
+  @media (min-width: 64rem), (min-width: 40rem) and (max-height: 30rem) {
+    .shout { font-size: min(8.1vw, 6.3rem); } /* half the page, so half the size: any bigger and the letters run together */
     .stage { padding: 1.5rem 2.5rem 1.5rem 1.5rem; }
     .stage .paper > span:last-child::before, .stage .paper > span:last-child::after {
       mask: linear-gradient(#000 0 0) 0 0 / calc(100% - 21px) 100% no-repeat, var(--torn-right) 100% 0 / 22px 900px repeat-y;
     }
     .stage .paper > span:last-child::after { inset: 0 6px 0 0; mask-position: 0 0, 100% -300px; }
+  }
+  @media (min-width: 64rem) {
     .privacy { padding-inline: 2rem; }
     .privacy .paper { inset-inline: 0; }
   }

@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { TornPhoto } from '../art/TornPhoto';
 import { cleanName } from '../lib/clean';
 import { buildReport, stickers } from '../lib/report';
 import { countSecrets, totalOf } from '../lib/secrets';
@@ -8,6 +9,7 @@ import { useReveal } from '../useReveal';
 import { useText } from '../useText';
 import { CleanPanel } from './CleanPanel';
 import { MapWarning } from './MapWarning';
+import { Paper } from './Paper';
 import { PhotoStage } from './PhotoStage';
 import { RawTable } from './RawTable';
 import { RiskBadge } from './RiskBadge';
@@ -36,14 +38,26 @@ export function Report(props: Props) {
   }, [photo.status]);
 
   if (photo.status === 'ready') return <ReadyReport {...props} photo={photo} />;
+  const failed = photo.status === 'failed';
   return (
     <>
-      <article className="sheet plain-report" data-risk={photo.status} aria-busy={photo.status === 'working'}>
-        <h1 tabIndex={-1} className="headline verdict-title">
-          {photo.status === 'working' ? t.detail.checking : t.detail.failed}
-        </h1>
-        {photo.status === 'failed' && <p className="mt-3">{t.failures[photo.reason]}</p>}
-        <FileRow name={photo.name} onRemove={onRemove} />
+      <article className="sheet report" data-risk={photo.status} aria-busy={!failed}>
+        <div className="stage">
+          <Paper />
+          <div className="stage-scene">{failed && <TornPhoto />}</div>
+        </div>
+        <div className="verdict">
+          {failed && <RiskBadge level="failed" />}
+          <h1 tabIndex={-1} className="headline verdict-title">{failed ? t.detail.failed : t.detail.checking}</h1>
+          {failed && (
+            <div className="verdict-reasons">
+              <p>{t.failures[photo.reason]}</p>
+              <p>{t.nextSteps[photo.reason]}</p>
+              <p className="text-sm text-soft">{t.detail.stillHidden}</p>
+            </div>
+          )}
+          <FileRow name={photo.name} onRemove={onRemove} />
+        </div>
       </article>
       <ThumbBar {...props} />
     </>
@@ -126,7 +140,7 @@ function ReadyReport({ photo, index, onRemove, hideStickers, onHideStickers, ...
                     <p key={f.label}>
                       <span className="text-soft">{f.label}: </span>
                       {/* Keeps "0.00150° W" in one piece. */}
-                      <span className="font-semibold">{f.value.replace(/° (?=[NSEW])/g, '°\u00a0')}</span>
+                      <span className="finding-value">{f.value.replace(/° (?=[NSEW])/g, '°\u00a0')}</span>
                     </p>
                   ))}
                   {kind === 'where' && metadata.facts.coordinates && <MapWarning coordinates={metadata.facts.coordinates} />}

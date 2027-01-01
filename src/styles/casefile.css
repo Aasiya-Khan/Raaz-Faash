@@ -14,8 +14,8 @@
   --soft: #4c4738;
   --rule: #b9c9d6;
   --margin: #d8868a;
-  --kraft: #c8955a;
-  --kraft-dark: #ad7a41;
+  --kraft: #d4a66f;
+  --kraft-dark: #b98a50;
   --label: #fdfcf2;
   --bar: #15161b;
   --stamp: #54308c;
@@ -87,7 +87,7 @@
   .footer { --soft: #cfdccd; text-align: center; text-wrap: balance; }
 
   /* Stencilled on the front, like a crate. */
-  .shout { --fit: size; max-width: 31rem; color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 4rem; line-height: 0.86; }
+  .shout { --fit: size; color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 4rem; line-height: 0.86; }
   .lede { margin-top: 1.1rem; }
 
   .btn { border-radius: 2px; font-family: var(--font-type); font-size: 1.05rem; line-height: 1.15; }
@@ -114,14 +114,18 @@
   .confidential { color: var(--stamp); }
 
   /* A brown evidence envelope, held shut with string. */
-  .drop { padding: 3.1rem 1.5rem 1.5rem; color: #1d1f26; --ink: #1d1f26; --focus: #1d1f26; }
+  .drop { container-type: inline-size; padding: 3.1rem 1.5rem 1.5rem; color: #1d1f26; --ink: #1d1f26; --focus: #1d1f26; }
   &[data-mode='dark'] .drop { color: #f6eeda; --ink: #f6eeda; --focus: #f6eeda; }
   .drop .paper > span:first-child { border-radius: 3px; background: var(--grain), var(--kraft); background-blend-mode: multiply; box-shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 5px 8px -3px rgb(0 0 0 / 0.45); }
   .drop .paper > span:last-child { inset: 0 0 auto; height: 2rem; background: var(--kraft-dark); clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); }
   .drop .paper::after { content: ''; position: absolute; top: 1.15rem; left: 50%; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: radial-gradient(circle, #f3e4c0 0 16%, #8f1a22 18% 64%, #6d1219 66%); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); translate: -50%; }
-  .drop:hover .paper > span:first-child { background-color: color-mix(in srgb, var(--kraft) 86%, #fff); }
+  @media (hover: hover) { .drop:hover .paper > span:first-child { background-color: color-mix(in srgb, var(--kraft) 86%, #fff); } }
   .drop-title { font-size: clamp(1.6rem, 4.6vw, 2.1rem); }
-  .drop .confidential { position: absolute; right: 1rem; bottom: 4.75rem; width: 7.5rem; rotate: -9deg; opacity: 0.85; } /* beside the shorter button */
+  /* The stamp goes wherever this envelope has room: beside the shorter button, then the title, then both buttons. */
+  .drop .confidential { position: absolute; right: 1rem; bottom: 5.25rem; width: 30cqw; rotate: -9deg; opacity: 0.85; }
+  @container (min-width: 23rem) { .drop-title { max-width: 19rem; } .drop .confidential { top: 2.25rem; bottom: auto; width: 6rem; } }
+  @container (min-width: 33.25rem) { .drop-title { max-width: none; } .drop .confidential { top: auto; right: 1.25rem; bottom: 1rem; width: 7rem; } }
+  @container (min-width: 34rem) { .drop .confidential { width: 9rem; } }
 
   /* The print, clipped to a page of notes. */
   .example .paper > span:first-child { display: none; }
@@ -151,12 +155,11 @@
   li.sticker:nth-child(5) { --wait: 0.4s; }
 
   .overlay { background: var(--felt) var(--field); }
-  .overlay-inner { padding: 4.5rem 2rem 5rem; color: #1d1f26; --ink: #1d1f26; rotate: -2deg; }
+  .overlay-inner { padding: 4.5rem 2rem 6rem; color: #1d1f26; --ink: #1d1f26; rotate: -2deg; }
   &[data-mode='dark'] .overlay-inner { color: #f6eeda; --ink: #f6eeda; }
   .overlay-inner .paper > span:first-child { background: var(--grain), var(--kraft); background-blend-mode: multiply; box-shadow: 0 14px 30px rgb(0 0 0 / 0.5); }
   .overlay-inner .paper > span:last-child { inset: 0 0 auto; height: 3.5rem; background: var(--kraft-dark); clip-path: polygon(0 0, 100% 0, 95% 100%, 5% 100%); }
-  .overlay .shout { max-width: none; }
-  .overlay .confidential { position: absolute; right: 6%; bottom: -1.5rem; width: 15rem; rotate: -8deg; }
+  .overlay .confidential { position: absolute; right: 6%; bottom: -1.25rem; width: min(13rem, 38vw); rotate: -8deg; }
 
   .overview-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.9rem, 5.4vw, 3rem); line-height: 1; }
   .filter { border: 2px solid currentColor; background: var(--sheet); color: var(--risk); font-family: var(--font-type); font-weight: 400; }
@@ -169,7 +172,12 @@
   .card::before { content: ''; position: absolute; z-index: 3; top: -0.45rem; left: 50%; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9 0 12%, #0000 15%), radial-gradient(circle, #d2323a 0 45%, #a81c27 48%); box-shadow: 2px 3px 2px rgb(0 0 0 / 0.4); translate: -50%; }
   .card a:hover .card-finding { text-decoration: underline; text-underline-offset: 3px; }
   .card-photo { background: color-mix(in srgb, var(--risk) 25%, var(--sheet)); }
-  .card .risk { align-self: flex-end; margin: -1.5rem 0.1rem 0 0; background: var(--sheet); font-size: clamp(0.8rem, 3.7vw, 0.95rem); white-space: nowrap; }
+  .card .risk { align-self: flex-end; margin: -1.5rem 0.1rem 0 0; background: var(--sheet); font-size: clamp(0.8rem, 3.7vw, 0.95rem); }
+  .torn-photo { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4)); }
+  .torn-print { fill: #fff; }
+  .torn-sky { fill: #c4c8cc; }
+  .torn-sun { fill: #f4f5f6; }
+  .torn-hill { fill: #565b64; }
   .card-finding { font-family: var(--font-type); font-weight: 400; }
   .red-string { z-index: 2; }
   /* A luggage label, with a hole for the string. */
@@ -205,8 +213,8 @@
   .stage .print { width: fit-content; max-width: 100%; margin-inline: auto; rotate: -1.3deg; }
   .stage .tray { margin-top: -0.9rem; }
   @media (max-width: 47.99rem) { .stage .sticker { font-size: 0.875rem; } }
-  .verdict, .plain-report { padding-left: 1.75rem; }
-  .verdict-title { font-size: clamp(1.85rem, 7.5vw, 2.7rem); }
+  .verdict { padding-left: 1.75rem; }
+  .verdict-title { font-size: clamp(1.85rem, min(7.5vw, 9dvh), 2.7rem); }
 
   /* Blacked out when it arrives. The bars lift one at a time, then the verdict is stamped and typed. */
   [data-reveal='true'] {
@@ -245,7 +253,7 @@
 
   .findings { padding-left: 2.25rem; }
   .findings h2 { font-size: 1.5rem; }
-  .findings dt { font-size: 1.2rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .findings dt { padding-bottom: 0.15rem; border-bottom: 2px solid var(--margin); font-size: 1.2rem; } /* ruled off, like a form */
   .raw th { background: var(--sheet); }
   .thumb-bar { background: var(--felt) var(--field); --ink: var(--desk-ink); color: var(--desk-ink); --focus: #ffe27a; }
   .thumb-bar .btn-solid { background: #fdfcf2; color: #1d1f26; }
@@ -257,12 +265,16 @@
   .preview { border-radius: 0; }
   dialog::backdrop { background: rgb(10 20 16 / 0.7); }
 
+  @media (max-width: 22.49rem) { .logo { padding-inline: 0.6rem; font-size: 1.1rem; } .bar-item { padding-inline: 0.5rem; } }
+  @media (max-width: 47.99rem) { .overview-head .btn { padding-inline: 1.1rem; } }
+  @media (min-width: 48rem) and (max-width: 63.99rem) { .lede { margin-top: 2rem; } } /* clear of the big y above it */
   @media (min-width: 64rem) {
+    .shout { max-width: 31rem; }
+    .overlay .shout { max-width: none; }
     .bar-inner, .messages { max-width: 78rem; }
     .bar-inner { padding-inline: 3.25rem; }
     main { max-width: 78rem; padding: 1rem 2.5rem; }
     .home { padding-bottom: 1rem; }
-    .drop .confidential { right: 1.25rem; bottom: 1rem; width: 9rem; }
     .verdict { padding-left: 1.5rem; }
     .stage { padding: 2.25rem 1.75rem 1.25rem; }
   }

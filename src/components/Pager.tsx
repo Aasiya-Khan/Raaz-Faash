@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import type { Photo } from '../photos';
 import { useText } from '../useText';
 import { Icon } from './Icon';
+import { SmallPhoto } from './SmallPhoto';
 
 interface Props {
   photos: Photo[];
@@ -48,7 +49,7 @@ export function Pager({ photos, index, onGo }: Props) {
                   aria-current={i === index ? 'true' : undefined}
                   onClick={() => onGo(i)}
                 >
-                  {p.status === 'ready' && <img src={p.smallUrl} alt="" draggable={false} />}
+                  <SmallPhoto photo={p} />
                 </button>
               </li>
             );

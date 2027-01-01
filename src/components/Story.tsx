@@ -16,7 +16,7 @@ export function Story({ facts, quiet, children }: Props) {
   const t = useText();
   const { lines, sum } = tellStory(facts, t);
   return (
-    <section className="story">
+    <section className="story" data-quiet={quiet}>
       <Paper />
       <h2 className="headline">{t.story.title}</h2>
       {!quiet && <ul>{lines.map((line) => <li key={line.text} data-kind={line.kind}><Sentence {...line} /></li>)}</ul>}
@@ -30,5 +30,6 @@ export function Story({ facts, quiet, children }: Props) {
 function Sentence({ text, detail = '' }: Line) {
   const at = text.indexOf(detail);
   if (!detail || at < 0) return text;
-  return <>{text.slice(0, at)}<mark>{detail}</mark>{text.slice(at + detail.length)}</>;
+  const rest = text.slice(at + detail.length);
+  return <>{text.slice(0, at)}<mark>{detail}</mark>{rest === '.' ? <span className="story-stop">.</span> : rest}</>;
 }

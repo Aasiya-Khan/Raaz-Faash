@@ -1,12 +1,16 @@
 import type { RawRow } from '../lib/readMetadata';
 import { useText } from '../useText';
+import { Icon } from './Icon';
 
 export function RawTable({ rows }: { rows: RawRow[] }) {
   const t = useText().detail;
   if (!rows.length) return null;
   return (
     <details className="raw">
-      <summary>{t.raw(rows.length)}</summary>
+      <summary>
+        <Icon name="next" />
+        {t.raw(rows.length)}
+      </summary>
       <div className="raw-scroll" tabIndex={0} role="region" aria-label={t.rawRegion} data-no-swipe>
         <table>
           <thead>

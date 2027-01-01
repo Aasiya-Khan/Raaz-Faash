@@ -99,12 +99,15 @@
   .text-button { font-family: var(--font-ticket); font-size: 1.15rem; font-weight: 600; }
   .switch { border-radius: 0.35rem; box-shadow: inset 0 0 0 2px currentColor; }
   .switch button, .switch label > span { font-family: var(--font-ticket); font-size: 1.15rem; font-weight: 600; }
+  .switch :is(button, label):first-child, .switch label:first-child > span { border-radius: 0.35rem 0 0 0.35rem; }
+  .switch :is(button, label):last-child, .switch label:last-child > span { border-radius: 0 0.35rem 0.35rem 0; }
   .switch [aria-pressed='true'], .switch input:checked + span { background: #ffcf3a; color: var(--maroon); }
   .switch input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
 
   .sheet { overflow: hidden; background: var(--sheet); }
   .message { background: var(--maroon); color: var(--cream); --ink: #fff0cd; box-shadow: inset 0 0 0 3px var(--maroon), inset 0 0 0 5px #ffcf3a; }
   .risk { display: inline-block; padding: 0.1rem 0.7rem; background: var(--risk); color: var(--risk-ink); font-family: var(--font-ticket); font-size: 1.15rem; font-weight: 600; transform: skewX(-8deg); }
+  &[data-mode='dark'] .risk:is([data-risk='failed'], [data-risk='working']) { background: #f5d6a0; color: #3b0a14; } /* maroon on maroon would lose its shape */
 
   /* A big cinema ticket with punched edges. */
   .drop { padding: 1.35rem 2rem 1.4rem; color: var(--maroon); --ink: #3b0a14; --focus: #3b0a14; }
@@ -113,7 +116,7 @@
     mask: radial-gradient(circle 0.5rem at 0 50%, #0000 96%, #000) 0 0 / 51% 1.55rem repeat-y, radial-gradient(circle 0.5rem at 100% 50%, #0000 96%, #000) 100% 0 / 51% 1.55rem repeat-y;
   }
   .drop .paper > span:last-child { inset: 0.5rem 1rem; border: 3px double #b3200f; }
-  .drop:hover .paper > span:first-child { background: #ffe08a; }
+  @media (hover: hover) { .drop:hover .paper > span:first-child { background: #ffe08a; } }
   .drop-title { color: #b3200f; font-size: clamp(2.1rem, 6vw, 3rem); }
 
   /* The spotlight: painted rays from behind whoever is peeking. */
@@ -131,7 +134,7 @@
   .peeker-hand-right { right: 5%; }
   .example .tray { margin-top: -2.5rem; }
   .example .sticker { font-size: clamp(1.2rem, 3vw, 1.5rem); }
-  .example figcaption { position: relative; width: fit-content; margin: 0.9rem auto 0; padding: 0.3rem 0.9rem; background: var(--sheet); font-size: 0.9375rem; text-wrap: balance; }
+  .example figcaption { position: relative; width: fit-content; margin: 0.9rem auto 0; padding: 0.3rem 0.9rem; background: var(--sheet); font-size: 0.9375rem; text-align: center; text-wrap: balance; }
 
   /* Ticket stubs. Taking one off tears it in two. */
   .sticker { color: var(--ticket-ink); font-family: var(--font-ticket); font-size: 1.25rem; font-weight: 600; line-height: 1.15; filter: drop-shadow(0 2px 0 rgb(59 10 20 / 0.55)); }
@@ -168,6 +171,11 @@
   .card a:hover .card-finding { text-decoration: underline; text-underline-offset: 3px; }
   .card-photo { background: var(--risk); }
   .card .risk { margin-top: -1.5rem; margin-left: -0.5rem; padding-left: 0.9rem; transform-origin: 0 50%; }
+  .torn-photo { filter: drop-shadow(0 2px 0 rgb(59 10 20 / 0.55)); }
+  .torn-print { fill: #fff0cd; }
+  .torn-sky { fill: #f5b02e; }
+  .torn-sun { fill: #c62a17; }
+  .torn-hill { fill: #0b4b50; }
   .card-finding { font-family: var(--font-ticket); font-size: 1.3rem; font-weight: 600; line-height: 1.1; }
   /* A strip torn from another poster. */
   .together { padding: 2rem 1.4rem 2.1rem; color: #fff0cd; --ink: #fff0cd; --focus: #ffcf3a; }
@@ -188,6 +196,8 @@
   .stage .paper { overflow: hidden; background: var(--risk); transition: background 0.5s; }
   .stage .paper > span:first-child { inset: -10% -20%; background: radial-gradient(ellipse 42% 46% at 50% 40%, rgb(255 236 180 / 0.95) 0 62%, rgb(255 236 180 / 0.35) 74%, #0000 86%); }
   .stage .paper > span:last-child { inset: auto 0 3.25rem; height: 200px; background: var(--maroon); mask: var(--halftone) 0 100% / 20px 200px repeat-x; }
+  .stage:not(:has(.stage-controls)) { padding-bottom: 1.5rem; }
+  .stage:not(:has(.stage-controls)) .paper > span:last-child { bottom: -0.5rem; } /* the lowest dots don't quite touch */
   .stage .print img { background: #fff0cd; border: 0.4rem solid #fff0cd; box-shadow: 0 0 0 3px var(--maroon); }
   .stage .tray { margin-top: -1.1rem; }
   .stage-controls { margin: 0.5rem -1rem 0; padding: 0.6rem 1rem; background: var(--maroon); }
@@ -216,7 +226,7 @@
   .safe { --at: calc(0.65s + var(--count) * 0.11s); width: 9rem; animation: slap 0.28s var(--at) backwards; rotate: -8deg; }
   .safe path { fill: #c62a17; stroke: #ffcf3a; stroke-width: 7; stroke-linejoin: round; }
   .safe p { color: #fff3d6; font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; line-height: 0.82; text-shadow: 0.05em 0.05em 0 #3b0a14; }
-  .verdict-title { color: var(--loud); font-size: clamp(2.6rem, 11vw, 4rem); line-height: 0.95; }
+  .verdict-title { color: var(--loud); font-size: clamp(2.6rem, min(11vw, 13dvh), 4rem); line-height: 0.95; }
   /* A title card from a silent film. */
   .story { padding: 2.6rem 2rem 2.4rem; background: #24060d; color: var(--cream); --focus: #ffcf3a; text-align: center; text-wrap: balance; }
   .story .paper > span { inset: 0.7rem; border: 2px solid #ffcf3a; border-radius: 1.4rem; corner-shape: scoop; }
@@ -225,6 +235,8 @@
   .story ul { margin-inline: auto; }
   .story mark { color: #ffcf3a; font-weight: 600; }
   .story-sum { font-size: 1.9rem; }
+  .story[data-quiet='true'] { display: block; } /* a title card stays centred */
+  .story[data-quiet='true'] .btn { margin-top: 1.25rem; }
 
   .privacy { padding: 1.75rem; background: var(--sheet); box-shadow: 0 0 0 3px var(--maroon); }
   .privacy h2, .looks h2 { color: var(--loud); font-size: 2.4rem; }
@@ -244,11 +256,12 @@
   .preview { border-radius: 0; }
   dialog::backdrop { background: rgb(59 10 20 / 0.7); }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 64rem), (min-width: 40rem) and (max-height: 30rem) {
     .stage { padding: 1.75rem 1.5rem 0; }
     .stage-scene { margin-block: auto; }
     .stage-controls { margin-inline: -1.5rem; }
   }
+  @media (max-height: 30rem) { .stage-scene { margin-top: 0; } }
 }
 
 @keyframes tear-left {

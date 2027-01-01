@@ -12,6 +12,7 @@ import { Paper } from './Paper';
 import { RedString } from './RedString';
 import { RiskBadge, type Level } from './RiskBadge';
 import { ShareCard } from './ShareCard';
+import { SmallPhoto } from './SmallPhoto';
 
 export type Filter = Level | 'all';
 const FILTERS: Filter[] = ['all', 'high', 'medium', 'low', 'none', 'failed'];
@@ -115,7 +116,7 @@ function Card({ photo, number }: { photo: Photo; number: number }) {
     <li className="card" data-risk={level} aria-busy={photo.status === 'working'}>
       <a href={hrefFor({ view: 'photo', id: photo.id })}>
         <span className="sr-only">{t.overview.item(number)}. </span>
-        <span className="card-photo">{photo.status === 'ready' && <img src={photo.smallUrl} alt="" draggable={false} />}</span>
+        <span className="card-photo"><SmallPhoto photo={photo} /></span>
         <RiskBadge level={level} />
         <span className="card-finding">{finding}</span>
         <span className="card-name">{photo.name}</span>
