@@ -116,7 +116,7 @@ export function App() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-8">
       <header className="flex items-center justify-between py-4">
-        <p className="font-display text-xl font-extrabold">PhotoLeak</p>
+        <p className="font-display text-xl font-extrabold">Raaz Faash</p>
         <button
           type="button"
           aria-pressed={dim}
@@ -127,7 +127,7 @@ export function App() {
         </button>
       </header>
       <main>
-        {empty ? <Hero /> : <h1 className="sr-only">PhotoLeak results</h1>}
+        {empty ? <Hero /> : <h1 className="sr-only">Raaz Faash results</h1>}
         {empty && <DropZone compact={false} onFiles={addFiles} onSample={trySample} />}
         {notice && <p role="alert" className="mt-4 font-semibold">{notice}</p>}
 

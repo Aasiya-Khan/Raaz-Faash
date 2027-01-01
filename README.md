@@ -1,4 +1,4 @@
-# PhotoLeak
+# Raaz Faash
 
 See what your photos give away, then download a clean copy. Everything happens in your browser.
 
