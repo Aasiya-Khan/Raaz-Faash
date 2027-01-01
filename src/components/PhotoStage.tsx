@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { stickers } from '../lib/report';
+import { PaperClip } from '../art/Office';
 import { verifiedCopy, type Photo, type ReadyPhoto } from '../photos';
+import { useTheme } from '../settings';
 import { useText } from '../useText';
+import { Paper } from './Paper';
+import { Sticker } from './Sticker';
 
 interface Props {
   photo: Photo & ReadyPhoto;
@@ -14,6 +18,7 @@ interface Props {
 /** The photo with its secrets stuck along the bottom edge, where they can't cover what matters. */
 export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHideStickers }: Props) {
   const t = useText();
+  const theme = useTheme();
   const [cleanUrl, setCleanUrl] = useState<string>();
   const verified = verifiedCopy(photo)?.blob;
   useEffect(() => {
@@ -29,6 +34,7 @@ export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHide
   const turned = photo.metadata.orientation >= 5;
   return (
     <div className="stage" data-clean={showClean}>
+      <Paper />
       <div className="stage-scene">
         <div className="print">
           <img
@@ -38,12 +44,11 @@ export function PhotoStage({ photo, showClean, onShowClean, hideStickers, onHide
             draggable={false}
             alt={showClean ? t.detail.cleanAlt(photo.name) : t.detail.originalAlt(photo.name)}
           />
+          {theme === 'casefile' && <PaperClip />}
         </div>
         {labels.length > 0 && (
           <ul aria-hidden="true" className="tray" hidden={hideStickers}>
-            {labels.map((s) => (
-              <li key={s.text} data-kind={s.kind} className={`sticker ${showClean ? 'peeled' : ''}`}>{s.text}</li>
-            ))}
+            {labels.map((s, i) => <Sticker key={s.text} {...s} off={showClean} order={i} />)}
           </ul>
         )}
       </div>

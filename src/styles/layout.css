@@ -7,15 +7,23 @@
   --thumb-bar-height: 0px;
   scroll-padding-top: calc(var(--bar-height) + 1rem);
   scroll-padding-bottom: calc(var(--thumb-bar-height) + 1rem);
+  /* A mask with two torn edges. Move it sideways with mask-position so that no two tears match. */
+  --torn:
+    var(--torn-top) 0 0 / 1200px 22px repeat-x,
+    linear-gradient(#000 0 0) 0 21px / 100% calc(100% - 42px) no-repeat,
+    var(--torn-bottom) 0 100% / 1200px 22px repeat-x;
 }
 @media (min-width: 48rem) { :root { --gutter: 2rem; --bar-height: 4rem; } }
+/* The padding above keeps focused things clear of the bars. Without this, focusing something in a bar would scroll the page. */
+:is(.bar, .messages) :is(a, button) { scroll-margin-top: calc(-1rem - var(--bar-height)); }
+.thumb-bar :is(a, button) { scroll-margin-bottom: calc(-1rem - var(--thumb-bar-height)); }
 
 body { background: var(--field); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; }
 
 :focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 [tabindex='-1']:focus-visible { outline: none; } /* focused by script, not operable */
 
-.app { display: flex; flex-direction: column; min-height: 100dvh; }
+.app { display: flex; flex-direction: column; min-height: 100dvh; overflow-x: clip; }
 .bar-inner, main, .messages, .footer { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: var(--gutter); }
 main { flex: 1; }
 
@@ -33,15 +41,25 @@ main { flex: 1; }
 @media (max-width: 47.99rem) {
   .bar-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+.bar-item:has(.bar-count) { padding-inline: 0.625rem; }
 @media (min-width: 48rem) { .bar-nav { gap: 0.5rem; } .bar-item { padding-inline: 0.875rem; } }
 
 .bar-progress { position: absolute; inset: auto 0 0; display: block; width: 100%; height: 0.25rem; appearance: none; border: 0; }
 
+/* What something is made of. It sits behind the words of whatever holds it. */
+.paper { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.paper > span, .paper > span::before, .paper > span::after { position: absolute; inset: 0; }
+.bar, .drop, .together, .stage, .thumb-bar, .overlay-inner { isolation: isolate; }
+.drop, .stage, .together, .overlay-inner, .home-words { position: relative; }
+
+/* Loud lettering, one line at a time. Shout.tsx fits each line to the width, in the way the theme's --fit asks for. */
+.shout { contain: inline-size; } /* the lines follow the box, never the other way round */
+.shout > span { display: block; width: max-content; white-space: nowrap; }
+
 /* Files are being dragged over the page */
 .overlay { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: var(--gutter); border: 0; overflow: hidden; pointer-events: none; }
 .overlay:popover-open { display: grid; place-items: center; }
-.overlay-words { text-align: center; }
-.overlay-words span { display: block; }
+.overlay-inner { width: min(100%, 60rem); }
 
 /* Messages */
 .messages { position: sticky; top: var(--bar-height); z-index: 20; }
@@ -59,7 +77,7 @@ main { flex: 1; }
 .switch input { position: absolute; opacity: 0; pointer-events: none; }
 
 /* Home */
-.home { display: grid; gap: 1.25rem; padding-block: 0.5rem 3rem; }
+.home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-block: 0.5rem 3rem; }
 .lede { max-width: 30rem; margin-top: 0.75rem; }
 .home-back { margin-top: 1rem; }
 .example-scene { position: relative; }
@@ -67,12 +85,14 @@ main { flex: 1; }
 .drop-words { display: grid; gap: 0.5rem; max-width: 34rem; }
 .drop-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 @media (min-width: 64rem) {
-  .home { grid-template: 'words example' auto 'drop example' auto / 1.15fr 1fr; column-gap: 3rem; align-items: center; }
+  .home { grid-template: 'words example' auto 'drop example' auto / minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 3rem; align-items: center; }
   .home-words { grid-area: words; }
   .drop { grid-area: drop; }
   .example { grid-area: example; }
 }
 
+/* Keeps the last word of a heading from sitting alone. */
+.headline { text-wrap: balance; }
 /* Chrome clears too small an area when tall lettering changes, which leaves specks behind. An invisible shadow widens it. */
 .headline { text-shadow: 0 0 0.15em transparent; }
 
@@ -80,13 +100,21 @@ main { flex: 1; }
 .print img { display: block; max-width: 100%; height: auto; }
 .tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.375rem; margin-top: -1rem; position: relative; }
 .tray[hidden] { display: flex; visibility: hidden; }
-.sticker { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.sticker { position: relative; max-width: 100%; overflow-wrap: anywhere; text-align: left; user-select: none; }
+.sticker-front { display: block; position: relative; }
+.sticker-back, .sticker-back > span { position: absolute; inset: 0; pointer-events: none; }
+button.sticker { cursor: pointer; touch-action: pan-y; }
+button.sticker:disabled { cursor: default; }
+/* A bigger target than the sticker itself, for thumbs. */
+button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem; }
 
 /* Overview */
 .overview { display: grid; gap: 1.25rem; padding-block: 0.75rem 3rem; }
 .overview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 .filter { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; padding-inline: 1rem; cursor: pointer; font-weight: 650; }
+.board { position: relative; }
+.red-string { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 45%), 1fr)); gap: 0.75rem; }
 .card a { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; height: 100%; padding: 0.625rem; }
 .card-photo { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
@@ -103,7 +131,7 @@ main { flex: 1; }
 }
 
 /* One photo */
-.detail { display: grid; gap: 0.75rem; padding-bottom: 2rem; touch-action: pan-y pinch-zoom; }
+.detail { display: grid; gap: 0.75rem; padding-block: 0.5rem 2rem; touch-action: pan-y pinch-zoom; }
 .pager { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 .pager-steps { display: flex; align-items: center; gap: 0.75rem; flex: none; }
 .pager-position { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -120,7 +148,7 @@ main { flex: 1; }
 .stage .print img { width: auto; max-height: min(32dvh, 20rem); object-fit: contain; }
 .stage-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1.25rem; }
 .verdict { min-width: 0; padding: 1rem 1.25rem 1.25rem; }
-.verdict-title { margin-top: 0.5rem; text-wrap: balance; }
+.verdict-title { margin-top: 0.5rem; }
 .verdict-reasons { display: grid; gap: 0.5rem; max-width: 65ch; margin-top: 0.75rem; }
 .verdict-clean { margin-top: 1rem; }
 .verdict-download { display: none; }
@@ -169,6 +197,12 @@ main { flex: 1; }
 .settings { padding: 0; }
 .settings-inner { padding: 1.75rem; }
 .settings .btn { margin-top: 1.5rem; }
+.picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+.picker-option { position: relative; display: grid; gap: 0.4rem; cursor: pointer; text-align: center; font-weight: 650; }
+.picker-option input { position: absolute; opacity: 0; }
+.preview { display: block; width: 100%; height: auto; border-radius: 0.375rem; }
+.picker-option input:checked + .preview { outline: 4px solid var(--ink); outline-offset: 2px; }
+.picker-option input:focus-visible + .preview { outline: 4px double var(--ink); outline-offset: 4px; }
 
 .footer { padding-block: 2rem; color: var(--soft); font-size: 0.875rem; }
 .footer { max-width: 76rem; }

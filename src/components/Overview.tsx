@@ -1,10 +1,14 @@
-import { useMemo } from 'react';
-import { findPatterns } from '../lib/patterns';
+import { useMemo, useState } from 'react';
+import { findLinks, findPatterns } from '../lib/patterns';
 import { buildReport } from '../lib/report';
 import type { LibraryState } from '../library';
 import { verifiedCopy, type Photo } from '../photos';
 import { hrefFor } from '../routes';
+import { useTheme } from '../settings';
+import { useMedia } from '../useMedia';
 import { useText } from '../useText';
+import { Paper } from './Paper';
+import { RedString } from './RedString';
 import { RiskBadge, type Level } from './RiskBadge';
 
 export type Filter = Level | 'all';
@@ -23,12 +27,15 @@ interface Props {
 
 export function Overview({ photos, progress, filter, onFilter, onZip, onClear }: Props) {
   const t = useText();
+  const theme = useTheme();
   const count = (f: Filter) => (f === 'all' ? photos.length : photos.filter((p) => levelOf(p) === f).length);
   const active = count(filter) ? filter : 'all';
   const shown = photos.flatMap((photo, i) => (active === 'all' || levelOf(photo) === active ? [{ photo, number: i + 1 }] : []));
   const choices = FILTERS.filter(count);
   const copies = photos.filter(verifiedCopy).length;
   const patterns = useMemo(() => findPatterns(photos.flatMap((p) => (p.status === 'ready' ? [p.metadata.facts] : [])), t), [photos, t]);
+
+  const links = useMemo(() => findLinks(photos.map((p) => (p.status === 'ready' ? p.metadata.facts : undefined))), [photos]);
 
   const title = t.overview.title(count('high') + count('medium'), photos.length);
   // Read aloud when checking starts and ends, and when the filter changes, but not for every photo.
@@ -49,12 +56,7 @@ export function Overview({ photos, progress, filter, onFilter, onZip, onClear }:
         </div>
       </div>
 
-      {patterns.length > 0 && (
-        <section className="together">
-          <h2 className="headline">{t.together.title}</h2>
-          <ul>{patterns.map((p) => <li key={p}>{p}</li>)}</ul>
-        </section>
-      )}
+      {patterns.length > 0 && <Together patterns={patterns} />}
 
       <section className="overview-grid" aria-label={t.overview.grid}>
         {choices.length > 2 && (
@@ -66,11 +68,31 @@ export function Overview({ photos, progress, filter, onFilter, onZip, onClear }:
             ))}
           </div>
         )}
-        <ul className="cards">
-          {shown.map(({ photo, number }) => <Card key={photo.id} photo={photo} number={number} />)}
-        </ul>
+        <div className="board">
+          <ul className="cards">
+            {shown.map(({ photo, number }) => <Card key={photo.id} photo={photo} number={number} />)}
+          </ul>
+          {theme === 'casefile' && active === 'all' && links.length > 0 && <RedString links={links} />}
+        </div>
       </section>
     </div>
+  );
+}
+
+/** Small screens show the most important line, so the photos stay in view. */
+function Together({ patterns }: { patterns: string[] }) {
+  const t = useText().together;
+  const wide = useMedia('(min-width: 64rem)');
+  const [all, setAll] = useState(false);
+  const shown = wide || all ? patterns : patterns.slice(0, 1);
+  const more = patterns.length - shown.length;
+  return (
+    <section className="together">
+      <Paper />
+      <h2 className="headline">{t.title}</h2>
+      <ul>{shown.map((p) => <li key={p}>{p}</li>)}</ul>
+      {more > 0 && <button type="button" className="text-button" onClick={() => setAll(true)}>{t.more(more)}</button>}
+    </section>
   );
 }
 

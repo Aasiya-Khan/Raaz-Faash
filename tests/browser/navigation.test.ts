@@ -98,6 +98,18 @@ describe('moving around', () => {
     await position('8 of 9');
   });
 
+  it('can reach the header with the keyboard without moving the page', async () => {
+    await app.add(...THREE, ...THREE, ...THREE, ...THREE, ...THREE, ...THREE);
+    await app.checked();
+    await app.page.evaluate(() => window.scrollTo(0, 400));
+    await app.page.evaluate(() => document.querySelector<HTMLElement>('.logo')!.focus({ preventScroll: true }));
+    for (const name of ['All photos', 'Add photos', 'Settings']) {
+      await app.page.keyboard.press('Tab');
+      expect(await app.focused()).toContain(name);
+      expect(await app.page.evaluate(() => scrollY)).toBe(400);
+    }
+  });
+
   it('starts every view at its heading', async () => {
     await openFirst();
     expect(await app.focused()).toBe('This photo shows where you were.');

@@ -122,8 +122,9 @@ describe('dropping files', () => {
     await heading('1 of 4 photos are telling on you.');
     expect(await app.page.locator('.card-name').allInnerTexts()).toEqual(['IMG_11.jpg', 'IMG_9.jpg', 'IMG_10.jpg', 'plain.jpg']);
     const message = await app.page.getByRole('alert').innerText();
-    expect(message).toContain('We skipped 2 files: notes.txt, phone.heic.');
-    expect(message).toContain("HEIC photos aren't supported yet.");
+    expect(message).toContain('We skipped 2 files.');
+    expect(message).toContain("notes.txt: This doesn't look like a JPEG, PNG or WebP photo.");
+    expect(message).toContain("phone.heic: HEIC photos aren't supported yet.");
     expect(message).not.toContain('DS_Store');
     await app.button('Close this message').click();
     expect(await app.page.getByRole('alert').count()).toBe(0);

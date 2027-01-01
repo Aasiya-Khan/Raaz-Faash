@@ -25,15 +25,24 @@ export function NoticeBar({ notice, onClose }: { notice: Notice; onClose: () => 
   );
 }
 
+const short = (name: string) => (name.length > 40 ? `${name.slice(0, 24)}…${name.slice(-12)}` : name);
+
 /** One message for everything that wasn't a photo, with each reason said once. */
 function SkippedFiles({ files }: { files: Skipped[] }) {
   const t = useText();
-  const named = files.slice(0, 4).map((f) => (f.name.length > 40 ? `${f.name.slice(0, 24)}…${f.name.slice(-12)}` : f.name));
-  const reasons = [...new Set(files.map((f) => f.reason))].map((r) => (r === 'unopenable' ? t.failures.unopenable : t.unsupported[r]));
+  const reasons = [...new Set(files.map((f) => f.reason))];
   return (
     <>
-      <p className="font-semibold break-words">{t.messages.skipped(named, files.length)}</p>
-      <p>{reasons.join(' ')}</p>
+      <p className="font-semibold">{t.messages.skipped(files.length)}</p>
+      {reasons.map((reason) => {
+        const names = files.filter((f) => f.reason === reason).map((f) => short(f.name));
+        return (
+          <p key={reason} className="break-words">
+            {t.messages.names(names.slice(0, 3), Math.max(0, names.length - 3))}
+            {reason === 'unopenable' ? t.failures.unopenable : t.unsupported[reason]}
+          </p>
+        );
+      })}
     </>
   );
 }

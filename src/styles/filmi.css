@@ -1,0 +1,224 @@
+/* FILMI: a hand-painted thriller poster. Turmeric and vermilion by day, a midnight show after dark. */
+/* Devanagari comes first: its files also cover the space, and the last match wins, so they only load for Hindi text. */
+@import '@fontsource/ranga/devanagari-700.css';
+@import '@fontsource/khand/devanagari-600.css';
+@import '@fontsource/hind/devanagari-400.css';
+@import '@fontsource/ranga/latin-700.css';
+@import '@fontsource/khand/latin-600.css';
+@import '@fontsource/hind/latin-400.css';
+@import '@fontsource/hind/latin-600.css';
+
+:root[data-theme='filmi'] {
+  color-scheme: light;
+  --field: #f5b02e;
+  --sheet: #fff0cd;
+  --ink: #3b0a14;
+  --soft: #6e2418;
+  --rule: #dcb673;
+  --ray: #fbcb5b;
+  --loud: #b3200f; /* painted headlines */
+  --maroon: #3b0a14;
+  --line: #3b0a14;
+  --cream: #fff0cd;
+  --ticket-ink: #3b0a14;
+  --title-top: #ff7a33;
+  --title-middle: #e2381b;
+  --title-bottom: #a8140f;
+  --title-edge: #fff3d6;
+  --title-depth: #0b4b50;
+  --font-display: 'Ranga', 'Brush Script MT', cursive;
+  --font-body: 'Hind', system-ui, sans-serif;
+  --font-ticket: 'Khand', 'Arial Narrow', system-ui, sans-serif;
+}
+:root[data-theme='filmi'][data-mode='dark'] {
+  color-scheme: dark;
+  --field: #0b2c36;
+  --sheet: #3a0f1d;
+  --ink: #ffeccb;
+  --soft: #e9bd8d;
+  --rule: #70334a;
+  --ray: #10404b;
+  --loud: #ffc23d;
+  --line: #c62a17;
+  --title-top: #fff0b8;
+  --title-middle: #ffc23d;
+  --title-bottom: #ef6a1c;
+  --title-edge: #3b0a14;
+  --title-depth: #c62a17;
+}
+
+:root[data-theme='filmi'] {
+  [data-risk='high'] { --risk: #c62a17; --risk-ink: #fff3d6; }
+  [data-risk='medium'] { --risk: #ffcf3a; --risk-ink: #3b0a14; }
+  [data-risk='low'] { --risk: #12696b; --risk-ink: #fff3d6; }
+  [data-risk='none'] { --risk: #2b6e3c; --risk-ink: #fff3d6; }
+  [data-risk='failed'], [data-risk='working'], [data-risk='all'] { --risk: #3b0a14; --risk-ink: #fff3d6; }
+  [data-kind='where'] { --kind: #ffd24a; }
+  [data-kind='who'] { --kind: #ffab94; }
+  [data-kind='when'] { --kind: #a6dccb; }
+  [data-kind='device'] { --kind: #f8e6b9; }
+  [data-kind='extra'] { --kind: #c3dd8f; }
+
+  body { line-height: 1.5; }
+  .headline { font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: 0.005em; }
+  .bar .paper, .home-words .paper, .thumb-bar .paper { display: none; }
+
+  .app { position: relative; isolation: isolate; }
+  /* The poster's credit block, with printer's dots thickening into it. */
+  .footer { position: relative; max-width: none; padding: 1.25rem max(var(--gutter), 50% - 36rem); background: var(--maroon); color: #f5d6a0; font-family: var(--font-ticket); font-size: 1rem; line-height: 1.25; text-align: center; text-wrap: balance; }
+  .footer::before { content: ''; position: absolute; inset: auto 0 100%; z-index: -1; height: 200px; margin-bottom: -1px; background: var(--maroon); mask: var(--halftone) 0 100% / 20px 200px repeat-x; opacity: 0.85; }
+
+  .bar { background: var(--field); border-bottom: 3px solid var(--line); }
+  .bar-inner { height: calc(var(--bar-height) - 3px); }
+  .logo { color: var(--loud); font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; }
+  .bar-item { border-radius: 0.3rem; font-family: var(--font-ticket); font-size: 1.2rem; font-weight: 600; }
+  .bar-item:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+  .bar-item[aria-current] { background: var(--maroon); color: var(--cream); }
+  .bar-count { min-width: 1.5rem; padding-inline: 0.35rem; border-radius: 0.2rem; background: #ffcf3a; color: var(--maroon); font-size: 1.05rem; line-height: 1.4; text-align: center; }
+  .bar-progress, .bar-progress::-webkit-progress-bar { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .bar-progress::-webkit-progress-value { background: #c62a17; transition: width 0.3s; }
+  .bar-progress::-moz-progress-bar { background: #c62a17; }
+
+  /* Painted letters: cream edge, then a thick side in shadow. */
+  .poster-title { display: block; width: 100%; max-width: 40rem; height: auto; margin-left: -0.35rem; }
+  .title-top { stop-color: var(--title-top); }
+  .title-middle { stop-color: var(--title-middle); }
+  .title-bottom { stop-color: var(--title-bottom); }
+  .title-depth { fill: var(--title-depth); stroke: var(--title-depth); stroke-width: 7; stroke-linejoin: round; }
+  .title-outline { fill: var(--title-edge); stroke: var(--title-edge); stroke-width: 7; stroke-linejoin: round; }
+  .title-shine { fill: none; stroke: #fff6d8; stroke-width: 2.2; stroke-linecap: round; opacity: 0.55; }
+  .shout { --fit: none; margin-top: 0.35rem; color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: clamp(2.3rem, 11vw, 3.9rem); line-height: 0.95; }
+  .shout > span { display: inline; white-space: normal; }
+  .lede { margin-top: 0.5rem; }
+
+  .btn { border-radius: 0.35rem 1rem 0.3rem 0.9rem / 0.9rem 0.3rem 1rem 0.35rem; font-family: var(--font-ticket); font-size: 1.25rem; font-weight: 600; line-height: 1.1; }
+  .btn:active { transform: translateY(2px); }
+  .btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .btn-solid, .btn-ink { background: #b3200f; color: #fff3d6; }
+  .btn-line { box-shadow: inset 0 0 0 2px currentColor; }
+  .text-button { font-family: var(--font-ticket); font-size: 1.15rem; font-weight: 600; }
+  .switch { border-radius: 0.35rem; box-shadow: inset 0 0 0 2px currentColor; }
+  .switch button, .switch label > span { font-family: var(--font-ticket); font-size: 1.15rem; font-weight: 600; }
+  .switch [aria-pressed='true'], .switch input:checked + span { background: #ffcf3a; color: var(--maroon); }
+  .switch input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .sheet { overflow: hidden; background: var(--sheet); }
+  .message { background: var(--maroon); color: var(--cream); --ink: #fff0cd; box-shadow: inset 0 0 0 3px var(--maroon), inset 0 0 0 5px #ffcf3a; }
+  .risk { display: inline-block; padding: 0.1rem 0.7rem; background: var(--risk); color: var(--risk-ink); font-family: var(--font-ticket); font-size: 1.15rem; font-weight: 600; transform: skewX(-8deg); }
+
+  /* A big cinema ticket with punched edges. */
+  .drop { padding: 1.35rem 2rem 1.4rem; color: var(--maroon); --ink: #3b0a14; --focus: #3b0a14; }
+  .drop .paper > span:first-child {
+    background: #fff0cd;
+    mask: radial-gradient(circle 0.5rem at 0 50%, #0000 96%, #000) 0 0 / 51% 1.55rem repeat-y, radial-gradient(circle 0.5rem at 100% 50%, #0000 96%, #000) 100% 0 / 51% 1.55rem repeat-y;
+  }
+  .drop .paper > span:last-child { inset: 0.5rem 1rem; border: 3px double #b3200f; }
+  .drop:hover .paper > span:first-child { background: #ffe08a; }
+  .drop-title { color: #b3200f; font-size: clamp(2.1rem, 6vw, 3rem); }
+
+  /* The spotlight: painted rays from behind whoever is peeking. */
+  .example { position: relative; }
+  .example .paper { inset: 0; z-index: -1; }
+  .example .paper > span:first-child {
+    inset: 50% auto auto 50%; width: 240vmax; height: 240vmax; translate: -50% -58%;
+    background: conic-gradient(from 3deg, var(--ray) 0 11deg, #0000 0 24deg, var(--ray) 0 33deg, #0000 0 49deg, var(--ray) 0 62deg, #0000 0 73deg, var(--ray) 0 81deg, #0000 0 97deg, var(--ray) 0 109deg, #0000 0 122deg, var(--ray) 0 131deg, #0000 0 146deg, var(--ray) 0 160deg, #0000 0 171deg, var(--ray) 0 183deg, #0000 0 196deg, var(--ray) 0 204deg, #0000 0 221deg, var(--ray) 0 233deg, #0000 0 244deg, var(--ray) 0 256deg, #0000 0 271deg, var(--ray) 0 280deg, #0000 0 293deg, var(--ray) 0 306deg, #0000 0 318deg, var(--ray) 0 328deg, #0000 0 344deg, var(--ray) 0 352deg, #0000 0);
+  }
+  .example .peeker-head { display: block; position: relative; width: 50%; height: auto; margin: 0 auto -1.5%; }
+  .example .print { position: relative; rotate: -1deg; }
+  .example .print img { background: #fff0cd; border: 0.75rem solid #fff0cd; box-shadow: 0 0 0 3px var(--maroon); }
+  .peeker-hand { position: absolute; top: -5.5%; width: 22%; height: auto; }
+  .peeker-hand-left { left: 5%; }
+  .peeker-hand-right { right: 5%; }
+  .example .tray { margin-top: -2.5rem; }
+  .example .sticker { font-size: clamp(1.2rem, 3vw, 1.5rem); }
+  .example figcaption { position: relative; width: fit-content; margin: 0.9rem auto 0; padding: 0.3rem 0.9rem; background: var(--sheet); font-size: 0.9375rem; text-wrap: balance; }
+
+  /* Ticket stubs. Taking one off tears it in two. */
+  .sticker { color: var(--ticket-ink); font-family: var(--font-ticket); font-size: 1.25rem; font-weight: 600; line-height: 1.15; filter: drop-shadow(0 2px 0 rgb(59 10 20 / 0.55)); }
+  .sticker:nth-child(odd) { rotate: 2deg; }
+  .sticker:nth-child(even) { rotate: -2.5deg; }
+  .sticker-front, .sticker-back > span {
+    padding: 0.3rem 1.15rem; background: var(--kind);
+    mask: radial-gradient(circle 0.4rem at 0 50%, #0000 94%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 0.4rem at 100% 50%, #0000 94%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+  .sticker-front::before, .sticker-back > span::after { content: ''; position: absolute; inset: 0.2rem 0.65rem; border-inline: 2px dotted rgb(59 10 20 / 0.55); }
+  .sticker-back > span::before { content: attr(data-text); }
+  .sticker-back { visibility: hidden; }
+  .peeled > .sticker-front { visibility: hidden; clip-path: polygon(0 0, 53% 0, 46% 22%, 54% 43%, 45% 63%, 53% 82%, 47% 100%, 0 100%); animation: tear-left 0.75s var(--wait, 0s) cubic-bezier(0.3, 0.1, 0.7, 0.6) backwards; }
+  .peeled > .sticker-back { clip-path: polygon(100% 0, 53% 0, 46% 22%, 54% 43%, 45% 63%, 53% 82%, 47% 100%, 100% 100%); animation: tear-right 0.75s var(--wait, 0s) cubic-bezier(0.3, 0.1, 0.7, 0.6) backwards; }
+  li.sticker:nth-child(2) { --wait: 0.11s; }
+  li.sticker:nth-child(3) { --wait: 0.22s; }
+  li.sticker:nth-child(4) { --wait: 0.33s; }
+  li.sticker:nth-child(5) { --wait: 0.44s; }
+
+  .overlay { background: #c62a17; }
+  .overlay::before { content: ''; position: absolute; inset: auto 0 -10px; height: 300px; background: var(--maroon); mask: var(--halftone) 0 100% / 30px 300px repeat-x; }
+  .overlay-inner { align-self: start; width: min(100%, 42rem); margin-top: 4vh; }
+  .overlay-inner .paper { display: none; }
+  .overlay .shout { --fit: size; color: #ffcf3a; font-size: 6rem; line-height: 0.92; text-shadow: 0.02em 0.02em 0 #3b0a14, 0.035em 0.035em 0 #3b0a14, 0.05em 0.05em 0 #3b0a14, 0.065em 0.065em 0 #3b0a14; }
+  .overlay .shout > span { display: block; white-space: nowrap; }
+  .overlay .peeker-head { position: absolute; bottom: 0; left: 50%; width: auto; height: min(41vh, 75vw); translate: -50%; }
+
+  .overview-title { font-size: clamp(2.5rem, 7vw, 4rem); }
+  .filters { gap: 0.6rem; }
+  .filter { background: var(--risk); color: var(--risk-ink); font-family: var(--font-ticket); font-size: 1.15rem; font-weight: 600; transform: skewX(-8deg); }
+  .filter[aria-pressed='true'] { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .card { background: var(--sheet); box-shadow: 0 0 0 3px var(--maroon); }
+  .card a { padding: 0.5rem; }
+  .card a:hover .card-finding { text-decoration: underline; text-underline-offset: 3px; }
+  .card-photo { background: var(--risk); }
+  .card .risk { margin-top: -1.5rem; margin-left: -0.5rem; padding-left: 0.9rem; transform-origin: 0 50%; }
+  .card-finding { font-family: var(--font-ticket); font-size: 1.3rem; font-weight: 600; line-height: 1.1; }
+  /* A strip torn from another poster. */
+  .together { padding: 2rem 1.4rem 2.1rem; color: #fff0cd; --ink: #fff0cd; --focus: #ffcf3a; }
+  .together .paper > span:first-child { background: #fff0cd; mask: var(--torn); }
+  .together .paper > span:last-child { inset-block: 5px 7px; background: #0b4b50; mask: var(--torn); mask-position: -390px 0, 0 21px, -860px 100%; }
+  .together h2 { color: #ffcf3a; font-size: 2.1rem; }
+  .together ul { display: grid; gap: 0.6rem; margin-top: 0.6rem; }
+
+  .pager-position, .step { font-family: var(--font-ticket); font-size: 1.25rem; font-weight: 600; }
+  .step { padding-inline: 0.6rem; }
+  .step:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+  .strip-item { border: 2px solid var(--cream); background: var(--risk); }
+  .strip-item[aria-current] { outline: 4px solid #b3200f; }
+  &[data-mode='dark'] .strip-item[aria-current] { outline-color: #ffcf3a; }
+
+  /* The photo on stage, in the spotlight, with dots rising out of the dark. */
+  .stage { padding: 1.25rem 1rem 0; color: #fff3d6; --ink: #fff3d6; --focus: #ffcf3a; }
+  .stage .paper { overflow: hidden; background: var(--risk); transition: background 0.5s; }
+  .stage .paper > span:first-child { inset: -10% -20%; background: radial-gradient(ellipse 42% 46% at 50% 40%, rgb(255 236 180 / 0.95) 0 62%, rgb(255 236 180 / 0.35) 74%, #0000 86%); }
+  .stage .paper > span:last-child { inset: auto 0 0; height: 60%; background: var(--maroon); mask: var(--halftone) 0 100% / 20px 100% repeat-x; }
+  .stage .print img { background: #fff0cd; border: 0.4rem solid #fff0cd; box-shadow: 0 0 0 3px var(--maroon); }
+  .stage .tray { margin-top: -1.1rem; }
+  .stage-controls { margin: 0.5rem -1rem 0; padding: 0.6rem 1rem; background: var(--maroon); }
+  .verdict { padding-top: 1.1rem; }
+  .verdict-title { color: var(--loud); font-size: clamp(2.6rem, 11vw, 4rem); line-height: 0.95; }
+  .findings h2 { color: var(--loud); font-size: 2.3rem; }
+  .findings dt { font-size: 1.75rem; }
+  .thumb-bar { background: var(--maroon); color: var(--cream); --ink: #fff0cd; --focus: #ffcf3a; }
+
+  .panel { background: var(--sheet); color: var(--ink); box-shadow: 0 0 0 4px var(--maroon), 0 0 0 7px #ffcf3a; }
+  .panel-title { color: var(--loud); font-size: 2.3rem; }
+  .panel legend, .picker-option { font-family: var(--font-ticket); font-size: 1.2rem; font-weight: 600; }
+  .preview { border-radius: 0; }
+  dialog::backdrop { background: rgb(59 10 20 / 0.7); }
+
+  @media (min-width: 64rem) {
+    .stage { padding: 1.75rem 1.5rem 0; }
+    .stage-scene { margin-block: auto; }
+    .stage-controls { margin-inline: -1.5rem; }
+  }
+}
+
+@keyframes tear-left {
+  0% { visibility: visible; transform: none; }
+  18% { transform: translate(-6px, -3px) rotate(-5deg); }
+  99% { visibility: visible; transform: translate(-46px, 150px) rotate(-34deg); opacity: 0; }
+  100% { visibility: hidden; transform: translate(-46px, 150px) rotate(-34deg); opacity: 0; }
+}
+@keyframes tear-right {
+  0% { visibility: visible; transform: none; }
+  18% { transform: translate(7px, -2px) rotate(6deg); }
+  99% { visibility: visible; transform: translate(40px, 165px) rotate(41deg); opacity: 0; }
+  100% { visibility: hidden; transform: translate(40px, 165px) rotate(41deg); opacity: 0; }
+}

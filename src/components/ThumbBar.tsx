@@ -1,5 +1,6 @@
 import { useText } from '../useText';
 import { Icon } from './Icon';
+import { Paper } from './Paper';
 
 interface Props {
   index: number;
@@ -14,6 +15,7 @@ export function ThumbBar({ index, total, onGo, onDownload }: Props) {
   if (total < 2 && !onDownload) return null;
   return (
     <div className="thumb-bar">
+      <Paper />
       {total > 1 && (
         <button type="button" className="step" aria-label={t.detail.previous} disabled={index === 0} onClick={() => onGo(index - 1)}>
           <Icon name="previous" />

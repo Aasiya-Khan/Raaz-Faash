@@ -14,7 +14,7 @@ import { makeZip } from './lib/zip';
 import { Library } from './library';
 import { download, verifiedCopy, type Photo } from './photos';
 import { focusHeading, go, useRoute, useViewChange, type Route } from './routes';
-import { useSettings } from './settings';
+import { ThemeContext, useSettings } from './settings';
 import { useText } from './useText';
 
 export function App() {
@@ -111,6 +111,7 @@ export function App() {
   const backTo: Route = photos.length === 1 ? { view: 'photo', id: photos[0]!.id } : { view: 'photos' };
 
   return (
+    <ThemeContext value={settings.theme}>
     <div className="app" data-view={view}>
       <a className="skip" href="#content" onClick={(e) => (e.preventDefault(), focusHeading())}>{t.app.skip}</a>
       <Header count={photos.length} progress={progress} view={view} onAdd={openPicker} onSettings={() => settingsPanel.current?.showModal()} />
@@ -159,5 +160,6 @@ export function App() {
         }}
       />
     </div>
+    </ThemeContext>
   );
 }

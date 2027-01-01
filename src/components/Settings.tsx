@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import { MODES, type SettingsState } from '../settings';
 import { useText } from '../useText';
+import { ThemePicker } from './ThemePicker';
 
 interface Props {
   ref: RefObject<HTMLDialogElement | null>;
@@ -20,6 +21,7 @@ export function Settings({ ref, settings, onChange }: Props) {
     >
       <div className="settings-inner">
         <h2 className="headline panel-title">{t.title}</h2>
+        <ThemePicker theme={settings.theme} onChange={(theme) => onChange({ theme })} />
         <fieldset>
           <legend>{t.mode}</legend>
           <div className="switch">

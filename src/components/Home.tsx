@@ -1,11 +1,19 @@
 import { useState } from 'react';
 import scene from '../assets/scene.svg';
+import { PaperClip } from '../art/Office';
+import { PeekerHand, PeekerHead } from '../art/Peeker';
+import { PosterTitle } from '../art/Title';
+import type { SecretKind } from '../lib/report';
 import { hrefFor, type Route } from '../routes';
+import { useTheme } from '../settings';
 import { useMedia } from '../useMedia';
 import { useText } from '../useText';
 import { DropZone } from './DropZone';
+import { Paper } from './Paper';
+import { Shout } from './Shout';
+import { Sticker } from './Sticker';
 
-const SECRETS = [
+const SECRETS: { kind: SecretKind; text: string }[] = [
   { kind: 'where', text: '51.47790° N, 0.00150° W' },
   { kind: 'when', text: '3 May 2026 at 14:22' },
   { kind: 'device', text: 'Example Phone 12' },
@@ -21,12 +29,12 @@ interface Props {
 
 export function Home({ count, backTo, onPick, onSample }: Props) {
   const t = useText();
+  const theme = useTheme();
   return (
     <div className="home">
       <div className="home-words">
-        <h1 tabIndex={-1} className="shout">
-          {t.home.shout.map((line) => <span key={line}>{line} </span>)}
-        </h1>
+        {theme === 'filmi' && <PosterTitle />}
+        <Shout lines={t.home.shout} />
         <p className="lede">{t.home.lede}</p>
         {count > 0 && (
           <a className="btn btn-solid home-back" href={hrefFor(backTo)}>{t.home.back(count)}</a>
@@ -38,39 +46,41 @@ export function Home({ count, backTo, onPick, onSample }: Props) {
   );
 }
 
-/** The idea in one picture: peel the details off a made-up photo. */
+/** The idea in one picture: take the details off a made-up photo. */
 function Example() {
   const t = useText().home;
+  const theme = useTheme();
   const touch = useMedia('(pointer: coarse)');
-  const [peeled, setPeeled] = useState<number[]>([]);
-  const done = peeled.length === SECRETS.length;
+  const [gone, setGone] = useState<number[]>([]);
   return (
     <figure className="example">
       <div className="example-scene">
-        <div className="print"><img src={scene} width="1200" height="900" alt={t.sceneAlt} draggable={false} /></div>
+        {theme === 'filmi' && <PeekerHead />}
+        <Paper />
+        <div className="print">
+          <img src={scene} width="1200" height="900" alt={t.sceneAlt} draggable={false} />
+          {theme === 'casefile' && <PaperClip />}
+          {theme === 'filmi' && <><PeekerHand side="left" /><PeekerHand side="right" /></>}
+        </div>
         <div className="tray">
           {SECRETS.map(({ kind, text }, i) => (
-            <button
+            <Sticker
               key={text}
-              type="button"
-              data-kind={kind}
-              disabled={peeled.includes(i)}
-              className={`sticker ${peeled.includes(i) ? 'peeled' : ''}`}
-              onClick={() => setPeeled((all) => [...all, i])}
-            >
-              <span className="sr-only">{t.peel}</span>
-              {text}
-            </button>
+              kind={kind}
+              text={text}
+              off={gone.includes(i)}
+              action={{ label: t.remove[theme], onOff: () => setGone((all) => [...all, i]) }}
+            />
           ))}
         </div>
       </div>
       <figcaption aria-live="polite">
-        {done ? (
+        {gone.length === SECRETS.length ? (
           <>
-            {t.peelDone}{' '}
-            <button type="button" className="text-button" onClick={() => setPeeled([])}>{t.peelAgain}</button>
+            {t.done}{' '}
+            <button type="button" className="text-button" onClick={() => setGone([])}>{t.again}</button>
           </>
-        ) : touch ? t.peelHintTouch : t.peelHint}
+        ) : (touch ? t.hintTouch : t.hintDrop)(t.hint[theme])}
       </figcaption>
     </figure>
   );

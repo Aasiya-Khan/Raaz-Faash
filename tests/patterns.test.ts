@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceKm, findPatterns } from '../src/lib/patterns';
+import { distanceKm, findLinks, findPatterns } from '../src/lib/patterns';
 import type { Facts } from '../src/lib/readMetadata';
 
 const facts = (f: Partial<Facts>): Facts => ({
@@ -24,6 +24,18 @@ describe('patterns across photos', () => {
     expect(text).toContain('2 share a serial number');
     expect(text).toContain('2 name the same');
     expect(text).toContain('from 1 April 2026 to 3 May 2026');
+  });
+  it('links each photo to the last one that gives it away', () => {
+    expect(
+      findLinks([
+        facts({ coordinates: london }),
+        facts({ serials: ['A'] }),
+        undefined, // still being checked, or failed
+        facts({ coordinates: { ...london, lat: london.lat + 0.0003 }, people: ['Jo'] }),
+        facts({ serials: ['B', 'A'], people: ['Jo'] }),
+        facts({ coordinates: paris }),
+      ]),
+    ).toEqual([[0, 3], [3, 4]]);
   });
   it('says nothing for one photo or unrelated photos', () => {
     expect(findPatterns([facts({ coordinates: london, serials: ['A'], takenAt: '2026-01-01' })])).toEqual([]);

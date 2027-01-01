@@ -2,6 +2,7 @@
 import type { Detected } from './lib/formats/detect';
 import type { SecretKind } from './lib/report';
 import type { RiskLevel, RuleId } from './lib/riskRules';
+import type { Theme } from './settings';
 
 const photos = (n: number) => `${n} ${n === 1 ? 'photo' : 'photos'}`;
 
@@ -32,11 +33,17 @@ export const en = {
     lede: 'Photos can store where you were, when, and on which phone. See what yours give away, then get a copy that keeps quiet.',
     back: (n: number) => (n === 1 ? 'Back to your photo' : `Back to your ${n} photos`),
     sceneAlt: 'Illustration of a lighthouse by the sea',
-    peel: 'Peel off: ',
-    peelHint: 'A made-up example. Peel off the stickers, or drop your own photo on it.',
-    peelHintTouch: 'A made-up example. Tap the stickers to peel them off.',
-    peelDone: 'Nothing left to tell. That’s a clean copy.',
-    peelAgain: 'Stick them back',
+    /** What you do to the made-up secrets in each theme. */
+    remove: { sticker: 'Peel off: ', filmi: 'Tear up: ', casefile: 'Black out: ' } satisfies Record<Theme, string>,
+    hint: {
+      sticker: 'A made-up example. Peel off the stickers',
+      filmi: 'A made-up example. Tear up the tickets',
+      casefile: 'A made-up example. Black out the labels',
+    } satisfies Record<Theme, string>,
+    hintDrop: (hint: string) => `${hint}, or drop your own photo on it.`,
+    hintTouch: (hint: string) => `${hint}.`,
+    done: 'Nothing left to tell. That’s a clean copy.',
+    again: 'Put them back',
   },
 
   add: {
@@ -74,10 +81,8 @@ export const en = {
   },
 
   messages: {
-    skipped: (names: string[], total: number) =>
-      total === 1
-        ? `We skipped ${names[0]}.`
-        : `We skipped ${total} files: ${names.join(', ')}${total > names.length ? ` and ${total - names.length} more` : ''}.`,
+    skipped: (n: number) => (n === 1 ? 'We skipped 1 file.' : `We skipped ${n} files.`),
+    names: (names: string[], more: number) => `${names.join(', ')}${more ? ` and ${more} more` : ''}: `,
     nothing: 'We didn’t find any photos in there.',
     full: (left: number, most: number) =>
       `This page holds ${most} photos at a time, so ${photos(left)} didn’t fit. Clear these first, then add the rest.`,
@@ -86,6 +91,7 @@ export const en = {
 
   together: {
     title: 'Together, they say even more',
+    more: (n: number) => `Show ${n} more`,
     near: (n: number) => `${n} were taken within 100 metres of each other. Repeat visits can reveal a home or workplace.`,
     spread: (n: number, km: string) => `${n} show locations, up to ${km} km apart. Together they trace where you’ve been.`,
     serial: (n: number) => `${n} share a serial number, which suggests the same camera or lens took them.`,
@@ -151,8 +157,10 @@ export const en = {
 
   settings: {
     title: 'Settings',
+    theme: 'Look',
+    themes: { sticker: 'Sticker', filmi: 'Filmi', casefile: 'Case file' } satisfies Record<Theme, string>,
     mode: 'Light or dark',
-    system: 'Match my device',
+    system: 'Auto',
     light: 'Light',
     dark: 'Dark',
     done: 'Done',

@@ -14,6 +14,21 @@ export function distanceKm(a: Coordinates, b: Coordinates): number {
 const repeated = (lists: string[][]): number =>
   Math.max(0, ...[...new Set(lists.flat())].map((v) => lists.filter((l) => l.includes(v)).length));
 
+/** Close enough to be the same building. */
+const near = (a: Coordinates, b: Coordinates) => distanceKm(a, b) < 0.1;
+
+/** Which photos give each other away, as pairs of positions. Each photo is joined to the last related one before it. */
+export function findLinks(photos: (Facts | undefined)[]): [number, number][] {
+  const related = (a: Facts, b: Facts) =>
+    (a.coordinates && b.coordinates && near(a.coordinates, b.coordinates)) ||
+    a.serials.some((s) => b.serials.includes(s)) ||
+    a.people.some((p) => b.people.includes(p));
+  return photos.flatMap((photo, i): [number, number][] => {
+    const before = photo ? photos.slice(0, i).findLastIndex((p) => p && related(p, photo)) : -1;
+    return before < 0 ? [] : [[before, i]];
+  });
+}
+
 /** What several photos reveal together that one alone does not. */
 export function findPatterns(photos: Facts[], text: Text = en): string[] {
   const say = text.together;
@@ -23,13 +38,12 @@ export function findPatterns(photos: Facts[], text: Text = en): string[] {
     let close = 0;
     let furthest = 0;
     places.forEach((a, i) => {
-      let near = 0;
+      let around = 0;
       places.forEach((b, j) => {
-        const km = distanceKm(a, b);
-        if (j > i) furthest = Math.max(furthest, km);
-        if (km < 0.1) near++;
+        if (j > i) furthest = Math.max(furthest, distanceKm(a, b));
+        if (near(a, b)) around++;
       });
-      close = Math.max(close, near);
+      close = Math.max(close, around);
     });
     if (close > 1) patterns.push(say.near(close));
     if (furthest >= 1) patterns.push(say.spread(places.length, text.format.number(Math.round(furthest))));

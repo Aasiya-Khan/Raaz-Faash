@@ -19,8 +19,8 @@ export const THREE: File[] = [
   ['plain.jpg', photo()],
 ];
 
-/** Opens the built app in Chrome before each test, and fails the test on any page error. */
-export function openApp(options: BrowserContextOptions = LAPTOP) {
+/** Opens the built app in Chrome before each test, and fails the test on any page error. `saved` is what an earlier visit stored. */
+export function openApp(options: BrowserContextOptions = LAPTOP, saved?: object) {
   let server: PreviewServer;
   let browser: Browser;
   const app = {
@@ -51,7 +51,9 @@ export function openApp(options: BrowserContextOptions = LAPTOP) {
   });
   beforeEach(async () => {
     app.requests.length = app.errors.length = 0;
-    app.page = await (await browser.newContext(options)).newPage();
+    const context = await browser.newContext(options);
+    if (saved) await context.addInitScript((s) => localStorage.setItem('raaz-faash', s), JSON.stringify(saved));
+    app.page = await context.newPage();
     app.page.on('request', (r) => app.requests.push(r.url()));
     app.page.on('console', (m) => m.type() === 'error' && app.errors.push(m.text()));
     app.page.on('pageerror', (e) => app.errors.push(String(e)));

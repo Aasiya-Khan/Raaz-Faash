@@ -20,7 +20,7 @@ Re-read before every stage.
 
 - [x] 1. Navigation
 - [x] 2. Drag and drop
-- [ ] 3. Three designs
+- [x] 3. Three designs (the reveals come with Stage 4)
 - [ ] 4. The reveal
 - [ ] 5. Standout features
 - [ ] 6. Polish and GitHub
@@ -43,6 +43,22 @@ Re-read before every stage.
 - The page holds 200 photos at a time. Each one is in memory twice, as the original and the clean copy. Anything over that is reported, not silently dropped.
 - "Checking 3 of 8" is the overview's heading, with a thin bar under the header on every view. Screen readers hear the start and the result, not every photo.
 
+**Three looks**
+
+- A look is a set of attributes on `<html>` plus one stylesheet. Switching never touches the photos, the view or the scroll position.
+- Saved under `raaz-faash` in local storage: look and light/dark only. Anything unexpected in there falls back to the defaults.
+- Textures (torn edges, dots, felt) ship inside the script instead of as files. Otherwise, changing the look with the internet off would lose the paper behind the words. Fonts still load only when a look is used, so offline they fall back to system fonts.
+- Devanagari font files load only when there is Hindi text, such as a name in the metadata. The राज़ फ़ाश title and the गोपनीय ("confidential") stamp are outlines, so they always look right.
+- Special Elite is under the Apache License; the other fonts are under the Open Font License. All are in `public/font-licenses.txt`.
+- The peeking figure in Filmi is drawn from scratch and is nobody in particular.
+- Case file's red string goes behind captions so that they stay readable. It is decoration: "Together, they say even more" says the same in words.
+- On small screens "Together" shows its most important line, with the rest behind a button.
+- The skipped-files message now gives each reason with its own files.
+
+**Bugs found and fixed on the way**
+
+- Tabbing to the sticky header scrolled the page up. Chrome counted the header as out of view because of the page's scroll padding.
+
 **Code**
 
 - All wording is in `src/text.ts`. The rules in `riskRules.ts` kept their conditions and ids; only their sentences moved.
@@ -59,4 +75,4 @@ Re-read before every stage.
 
 ## Next
 
-Stage 3.
+Stage 4.

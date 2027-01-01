@@ -2,6 +2,7 @@ import type { LibraryState } from '../library';
 import { hrefFor, type Route } from '../routes';
 import { useText } from '../useText';
 import { Icon } from './Icon';
+import { Paper } from './Paper';
 
 interface Props {
   count: number;
@@ -17,6 +18,7 @@ export function Header({ count, progress, view, onAdd, onSettings }: Props) {
   const toTop = (v: Route['view']) => () => v === view && window.scrollTo(0, 0);
   return (
     <header className="bar">
+      <Paper />
       <div className="bar-inner">
         <a className="logo" href={hrefFor({ view: 'home' })} aria-label={t.app.home} aria-current={current('home')} onClick={toTop('home')}>
           {t.app.name}
