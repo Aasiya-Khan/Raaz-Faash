@@ -7,10 +7,6 @@ const LABELS: Record<RiskLevel, string> = {
   none: 'Nothing found',
 };
 
-export function RiskBadge({ level }: { level: RiskLevel }) {
-  return (
-    <p className="inline-block rounded-sm bg-risk px-2.5 py-1 font-display text-lg leading-none font-bold text-tag">
-      {LABELS[level]}
-    </p>
-  );
-}
+export const RiskBadge = ({ level }: { level: RiskLevel }) => (
+  <p data-risk={level} className="inline-block rounded-full bg-risk px-3.5 py-1 font-semibold text-blue">{LABELS[level]}</p>
+);

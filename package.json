@@ -14,6 +14,8 @@
     "test:browser": "npm run build && vitest run --config vitest.browser.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.2",
+    "@fontsource-variable/instrument-sans": "^6.0.1",
     "exifr": "^7.1.3",
     "fflate": "^0.8.4",
     "react": "^19.3.1",

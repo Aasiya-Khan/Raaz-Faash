@@ -49,7 +49,7 @@ async function downloaded(button: RegExp, index = 0) {
 }
 
 it('checks and cleans the sample without any outside request or policy error', async () => {
-  await page.getByRole('button', { name: /sample/i }).click();
+  await page.getByRole('button', { name: /try a sample/i }).click();
   await page.getByText('This photo shows where you were.').waitFor();
   await page.getByText('Verified clean').waitFor();
   const { name, bytes } = await downloaded(/download clean copy/i);
@@ -73,8 +73,18 @@ it('blocks network requests from the page', async () => {
   expect(result).toEqual(['blocked', 'blocked']);
 });
 
+it('swaps in the clean copy and peels the stickers off', async () => {
+  await page.getByRole('button', { name: /try a sample/i }).click();
+  await page.getByRole('button', { name: 'Clean copy', exact: true }).click();
+  const shown = page.getByAltText(/^Clean copy of/);
+  expect(await shown.evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBe(1200);
+  expect(await page.locator('article .sticker:not(.peeled)').count()).toBe(0);
+  await page.getByRole('button', { name: /^Remove/ }).click();
+  await page.getByRole('heading', { name: /telling on you/ }).waitFor();
+});
+
 it('asks before opening the map', async () => {
-  await page.getByRole('button', { name: /sample/i }).click();
+  await page.getByRole('button', { name: /try a sample/i }).click();
   await page.getByRole('button', { name: /open in map/i }).click();
   const link = page.getByRole('dialog').getByRole('link');
   expect(await link.getAttribute('href')).toContain('openstreetmap.org');

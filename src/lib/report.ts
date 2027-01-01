@@ -85,3 +85,22 @@ export function buildReport({ facts: f, hasMetadata }: PhotoMetadata): Report {
   ];
   return { headline: headline(f, risk), risk, sections };
 }
+
+export interface Sticker {
+  kind: 'where' | 'who' | 'when' | 'what';
+  text: string;
+}
+
+/** The few details worth sticking on the photo itself, most revealing first. */
+export function stickers(f: Facts): Sticker[] {
+  const list: (Sticker | undefined)[] = [
+    f.coordinates
+      ? { kind: 'where', text: formatCoordinates(f.coordinates) }
+      : f.place ? { kind: 'where', text: f.place } : undefined,
+    f.people[0] ? { kind: 'who', text: f.people[0] } : undefined,
+    f.takenAt ? { kind: 'when', text: formatTaken(f.takenAt) } : undefined,
+    f.device ? { kind: 'what', text: f.device } : undefined,
+    f.serials[0] ? { kind: 'what', text: `Serial ${f.serials[0]}` } : undefined,
+  ];
+  return list.filter((s): s is Sticker => !!s).slice(0, 4);
+}

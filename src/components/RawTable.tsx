@@ -3,11 +3,11 @@ import type { RawRow } from '../lib/readMetadata';
 export function RawTable({ rows }: { rows: RawRow[] }) {
   if (!rows.length) return null;
   return (
-    <details className="px-5 py-4 sm:px-7">
-      <summary className="min-h-6 cursor-pointer font-semibold">All raw metadata ({rows.length})</summary>
+    <details className="px-6 py-4 sm:px-8">
+      <summary className="min-h-11 content-center cursor-pointer font-semibold">All raw metadata ({rows.length})</summary>
       <div className="mt-3 max-h-96 overflow-auto" tabIndex={0} role="region" aria-label="Raw metadata">
         <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 bg-tag">
+          <thead className="sticky top-0 bg-sheet">
             <tr>
               {['Group', 'Name', 'Value'].map((h) => (
                 <th key={h} scope="col" className="py-2 pr-4 font-semibold">{h}</th>

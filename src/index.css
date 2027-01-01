@@ -1,103 +1,110 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/instrument-sans';
 
 @theme inline {
-  --color-belt: var(--belt);
-  --color-tag: var(--tag);
+  --color-field: var(--field);
+  --color-sheet: var(--sheet);
   --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-rule: var(--rule);
   --color-risk: var(--risk);
-  --color-clear: var(--clear);
-  --font-display: 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-blue: #1f1680; /* text on the bright colours, in both themes */
+  --color-lemon: #f5ff5e;
+  --color-pink: #ff7d9c;
+  --color-amber: #ffc94a;
+  --color-sky: #86d8ff;
+  --color-mint: #63f0b0;
+  --font-display: 'Anybody Variable', 'Arial Black', system-ui, sans-serif;
+  --font-body: 'Instrument Sans Variable', system-ui, sans-serif;
 }
 
 :root {
-  --belt: #dfe5e8;
-  --tag: #ffffff;
-  --ink: #14212b;
-  --soft: #4c5d69;
-  --rule: #b9c4cb;
-  --clear: #0b6b46;
-  --yellow: #ffd400;
-  --high: #c9281c;
-  --medium: #8a5a00;
-  --low: #2b5f8a;
+  color-scheme: light;
+  --field: #d6c8ff;
+  --sheet: #ffffff;
+  --ink: #1f1680;
+  --soft: #4d4694;
+  --rule: #cfc8ee;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --belt: #0f171d;
-    --tag: #1b2730;
-    --ink: #eef3f5;
-    --soft: #a9b8c2;
-    --rule: #3c4d59;
-    --clear: #6fd6a6;
-    --high: #ff8a7a;
-    --medium: #f4c04e;
-    --low: #8fc3ee;
-  }
+:root[data-theme='dim'] {
+  color-scheme: dark;
+  --field: #40349c;
+  --sheet: #2d2379;
+  --ink: #f6f3ff;
+  --soft: #cdc4f7;
+  --rule: #6357bd;
 }
 
 body {
-  background: var(--belt);
+  background: var(--field);
   color: var(--ink);
   font-family: var(--font-body);
+  font-size: 1.0625rem;
 }
 
-:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[tabindex="-1"]:focus-visible { outline: none; } /* focused by script, not operable */
+.on-bright :focus-visible { outline-color: #1f1680; }
 
-[data-risk='high'] { --risk: var(--high); }
-[data-risk='medium'] { --risk: var(--medium); }
-[data-risk='low'] { --risk: var(--low); }
-[data-risk='none'] { --risk: var(--clear); }
+[data-risk='high'] { --risk: #ff7d9c; }
+[data-risk='medium'] { --risk: #ffc94a; }
+[data-risk='low'] { --risk: #86d8ff; }
+[data-risk='none'] { --risk: #63f0b0; }
 
-/* Baggage tags carry a striped edge that says how to handle them. */
-.tag-edge {
-  background: repeating-linear-gradient(-45deg, var(--risk) 0 10px, transparent 10px 18px);
-}
-.tag-edge-solid { background: var(--risk); }
+/* Each line is stretched to fill the same width, so the type gets louder. */
+.shout { font-family: var(--font-display); font-weight: 850; line-height: 0.96; letter-spacing: -0.02em; font-size: clamp(3.1rem, 15.5vw, 6.6rem); }
+.shout span { display: block; white-space: nowrap; }
+.shout span:nth-child(1) { font-stretch: 62%; }
+.shout span:nth-child(2) { font-stretch: 78%; }
+.shout span:nth-child(3) { font-stretch: 140%; }
+@media (min-width: 64rem) { .shout { font-size: 6.2rem; } }
 
-/* The eyelet where the string goes through. */
-.eyelet {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: var(--belt);
-  box-shadow: inset 0 0 0 2px var(--rule);
-}
-
-/* Tear line between the report and the clean copy. */
-.tear { border-top: 2px dashed var(--rule); }
-
-.drop-tag {
-  background: var(--yellow);
-  color: #14212b;
-  clip-path: polygon(0 0, calc(100% - 2.5rem) 0, 100% 2.5rem, 100% calc(100% - 2.5rem), calc(100% - 2.5rem) 100%, 0 100%);
-}
-.drop-tag :focus-visible { outline-color: #14212b; }
+.headline { font-family: var(--font-display); font-weight: 800; font-stretch: 88%; line-height: 1; letter-spacing: -0.01em; }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.5rem 1.1rem;
-  border-radius: 0.25rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.35rem;
+  border-radius: 99rem;
   font-weight: 650;
   cursor: pointer;
 }
-.btn:disabled { cursor: not-allowed; opacity: 0.55; }
-.btn-solid { background: var(--ink); color: var(--tag); }
-.btn-solid:hover:not(:disabled) { background: var(--soft); }
-.btn-line { border: 2px solid currentColor; }
-.btn-line:hover { text-decoration: underline; text-underline-offset: 3px; }
+.btn:active { transform: scale(0.97); }
+.btn-solid { background: var(--ink); color: var(--sheet); }
+.btn-blue { background: #1f1680; color: #fff; }
+.btn-line { box-shadow: inset 0 0 0 2px currentColor; }
+.btn-solid:hover, .btn-blue:hover, .btn-line:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-dialog::backdrop { background: rgb(10 16 20 / 0.6); }
+/* Stickers: leaked details, stuck to the photo until it is cleaned. */
+.sticker {
+  display: block;
+  max-width: 100%;
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.3rem 0.3rem 1.1rem 0.3rem;
+  color: #1f1680;
+  font-weight: 650;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transform-origin: 0 0;
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.35s 0.15s, visibility 0s;
+}
+.sticker:nth-child(odd) { rotate: -3deg; }
+.sticker:nth-child(even) { rotate: 2deg; margin-left: 1.25rem; }
+.sticker:nth-child(3) { margin-left: 0.5rem; }
+.sticker[data-kind='where'] { background: #f5ff5e; }
+.sticker[data-kind='who'] { background: #ffb3c5; }
+.sticker[data-kind='when'] { background: #86d8ff; }
+.sticker[data-kind='what'] { background: #fff; }
+.peeled { transform: translate(30%, 180%) rotate(38deg) scale(0.8); opacity: 0; }
+.sticker:nth-child(2).peeled { transition-delay: 0.07s, 0.22s; }
+.sticker:nth-child(3).peeled { transition-delay: 0.14s, 0.29s; }
+.sticker:nth-child(4).peeled { transition-delay: 0.21s, 0.36s; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .arrive { animation: arrive 0.35s ease-out; }
-  @keyframes arrive { from { transform: translateY(14px); opacity: 0; } }
+dialog::backdrop { background: rgb(64 52 156 / 0.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker, .sticker.peeled { transition: none; }
 }

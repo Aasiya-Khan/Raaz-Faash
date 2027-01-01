@@ -9,15 +9,15 @@ export function MapWarning({ coordinates }: { coordinates: Coordinates }) {
 
   return (
     <>
-      <button type="button" className="btn btn-line mt-2" onClick={() => dialog.current?.showModal()}>
+      <button type="button" className="btn btn-line mt-3" onClick={() => dialog.current?.showModal()}>
         Open in map
       </button>
       <dialog
         ref={dialog}
         aria-label="Open in map"
-        className="m-auto w-[min(28rem,calc(100%-2rem))] rounded bg-tag p-6 text-ink"
+        className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-lg bg-sheet p-7 text-ink"
       >
-        <h3 className="font-display text-2xl leading-tight font-bold">This sends the location to OpenStreetMap</h3>
+        <h3 className="headline text-2xl">This sends the location to OpenStreetMap</h3>
         <p className="mt-3">
           The map opens in a new tab. OpenStreetMap will receive these coordinates and your IP address, but not your photo.
         </p>

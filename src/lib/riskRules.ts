@@ -74,7 +74,7 @@ export interface Risk {
 }
 
 export function rateRisk(facts: Facts, hasMetadata: boolean): Risk {
-  if (!hasMetadata) return { level: 'none', reasons: ['No hidden details were found.'], ruleIds: [] };
+  if (!hasMetadata) return { level: 'none', reasons: ['There is no location, date or device information stored in this file.'], ruleIds: [] };
   const matched = RULES.filter((r) => r.applies(facts));
   const level = (['high', 'medium'] as const).find((l) => matched.some((r) => r.level === l));
   if (!level) {
