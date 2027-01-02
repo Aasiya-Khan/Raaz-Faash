@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:browser": "npm run build && vitest run --config vitest.browser.config.ts"
+    "test:browser": "npm run build && vitest run --config vitest.browser.config.ts",
+    "pictures": "npm run build && node docs/pictures.mjs"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^6.0.2",

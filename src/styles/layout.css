@@ -191,13 +191,14 @@ button.sticker::after { content: ''; position: absolute; inset: -0.35rem -0.2rem
 .stage .print img { width: auto; max-height: var(--photo-height); object-fit: contain; }
 .report[aria-busy='true'] .stage-scene { min-height: var(--photo-height); } /* room for the photo, so that little moves when it lands */
 .stage-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 1.25rem; }
-.verdict { min-width: 0; padding: 1rem 1.25rem 1.25rem; }
+.verdict { display: flex; flex-direction: column; min-width: 0; padding: 1rem 1.25rem 1.25rem; }
+.verdict > .risk { align-self: flex-start; }
 .verdict-title { margin-top: 0.5rem; }
 .verdict-reasons { display: grid; gap: 0.5rem; max-width: 65ch; margin-top: 0.75rem; }
 .verdict-clean { margin-top: 1rem; }
 .verdict-download { display: none; }
 .verified { font-weight: 650; }
-.file-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.75rem; }
+.file-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: auto; padding-top: 0.75rem; } /* at the foot of the panel, however tall the photo is */
 .file-name { min-width: 0; color: var(--soft); font-size: 0.875rem; overflow-wrap: anywhere; }
 
 /* A file that couldn't be checked */

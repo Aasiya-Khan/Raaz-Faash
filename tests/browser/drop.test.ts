@@ -137,11 +137,10 @@ describe('dropping files', () => {
   });
 
   it('opens the picker from anywhere in the drop area', async () => {
+    // Listen first, then measure: on a busy computer, a click sent right away arrives before Chrome hands over its picker.
+    const picker = app.page.waitForEvent('filechooser');
     const box = (await app.page.locator('.drop').boundingBox())!;
-    const [chooser] = await Promise.all([
-      app.page.waitForEvent('filechooser'),
-      app.page.mouse.click(box.x + box.width - 90, box.y + 30),
-    ]);
+    const [chooser] = await Promise.all([picker, app.page.mouse.click(box.x + box.width - 90, box.y + 30)]);
     await chooser.setFiles(join(folder, 'edited.jpg'));
     await heading('This photo gives away very little.');
   });

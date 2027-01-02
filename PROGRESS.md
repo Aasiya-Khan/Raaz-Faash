@@ -23,7 +23,7 @@ Re-read before every stage.
 - [x] 3. Three designs
 - [x] 4. The reveal
 - [x] 5. Standout features
-- [ ] 6. Polish and GitHub
+- [x] 6. Polish and GitHub
 
 ## Decisions
 
@@ -90,10 +90,30 @@ Re-read before every stage.
 - It names the one exception, "Open in map", instead of claiming that nothing ever leaves.
 - Look and language can be picked on Home too, not only in Settings, so people find them.
 
+**Polish**
+
+- Every view was looked at in all three looks, light and dark, at 390x844, 768x1024 and 1366x768, in English and partly in Hinglish. Then also at 320, 360, 600, 1024, 1180 and 1920 pixels wide, and on phones held sideways.
+- A photo that couldn't be checked gets the same layout as a report, with a print torn in two. It says what went wrong, what to do next, and that nothing was removed.
+- When the clean copy is on show, "What a stranger could work out" shrinks to a strip, because there is nothing left to tell.
+- With reduced motion, animations are off, not just very short. Lettering is measured as soon as it is set, and even the shortest transition gave it a wrong size.
+- The wording is now "recompressed", without a hyphen. It means the same.
+- Phones held sideways show the photo and the verdict side by side.
+- Checked with no photos, 1, 5 and 30, including 30 of 12 megapixels each (72 MB): about half a second per photo, and the page never froze. Also long names, portrait and panoramic photos, damaged, empty and unsupported files, all in one go.
+- Object URLs: each photo holds two or three, the open clean copy one more, and a download one for a minute. All are released. Seven small textures stay for as long as the page is open, on purpose.
+
+**README and GitHub**
+
+- All pictures in `docs/` are taken by `docs/pictures.mjs` from the built app, with only the sample photo in it. `npm run pictures` takes them again after a change in design.
+- Screenshots are WebP, which is much smaller than PNG. The social preview is a PNG, because GitHub asks for one.
+- The README says what is stored (look, light or dark, language) instead of "nothing is saved".
+- The workflow runs the unit tests and the build, as planned. The browser tests stay local.
+
 **Bugs found and fixed on the way**
 
 - Filmi's painted rays let Home scroll far past the footer. Decoration can no longer make the page longer.
-
+- For people with reduced motion, Sticker's big lettering ran off the screen.
+- Case file's stamp covered a button or a word at some widths. It now finds its place by the size of the envelope, and a test checks 59 widths.
+- Case file's brown envelope was a little too dark for its text.
 - A long file name stretched the overview past the edge of a phone screen, and a long author name was cut off in the report. Both now wrap, and a test looks for anything sticking out of the screen, even if it is clipped.
 - Tabbing to the sticky header scrolled the page up. Chrome counted the header as out of view because of the page's scroll padding.
 
@@ -108,11 +128,18 @@ Re-read before every stage.
 - `app.test.ts`, mixed files: the "doesn't make the photo anonymous" text is now checked on that photo's own view.
 - `themes.test.ts`: looks for the pickers inside the Settings panel, because Home now has them as well, and expects `language` in what is stored.
 - Tests written in Stage 1 that measure positions on a photo's view now wait for the reveal to end first.
+- `text.test.ts`: expects "recompressed" instead of "re-compressed".
+- `drop.test.ts`, opening the picker: listens for the picker before measuring and clicking. It sometimes failed on a busy computer, because the click overtook Playwright. What it checks is the same.
 
 ## Problems
 
-- None open.
+None that block anything. To know about:
+
+- No pull request was opened, because the `gh` CLI isn't installed here. Open one at https://github.com/Aasiya-Khan/Raaz-Faash/compare/main...redesign-v2
+- GitHub's social preview can't be set from the repository. Upload `docs/social-preview.png` under Settings, General, Social preview.
+- Automatic accessibility checks report the contrast of Sticker's big lettering. That is a false alarm: they mistake the white cut-out edge for the colour of the letters. Measured from the pixels, everything passes.
+- Everything was tested in Chrome only. Safari and Firefox haven't been tried.
 
 ## Next
 
-Stage 6.
+Nothing planned. Everything in the brief is done, apart from opening the pull request.
